@@ -4,8 +4,8 @@
 
 | 目录 / 文件 | 内容 |
 |---|---|
-| `skill/prenatal-trio-genome-analysis/` | 编排层技能（适配 Antigravity 插件与 Claude）：六阶段流程、两处强制核对关卡、Trio/Quad/Singleton/mtDNA 全模式手册、疑难深挖、Delly+mosdepth CNV/SV 与 AlphaGenome 联动、`gene-variant-pathogenicity` 并行评级交接规范 |
-| `pipeline/scripts/` | 生信流水线脚本（00 环境 → 01 参考库 → 02 比对 → 03 call → 04 注释 → 05 遗传模型筛选 → 98 量级断言 → 99 溯源清单），含 quad / singleton / 线粒体分支 |
+| `skill/prenatal-trio-genome-analysis/` | 编排层技能（**保留 Antigravity 入口**）：六阶段流程、两处强制核对关卡、Trio/Quad/Singleton/mtDNA 全模式手册、疑难深挖、CNV 证据门控/未确认候选边界、`gene-variant-pathogenicity` 并行评级交接规范 |
+| `pipeline/scripts/` | 生信流水线脚本（00 环境 → 01 参考库 → 02 比对 → 03 call → 04 注释 → 05 遗传模型筛选 → 98 量级断言 → 99 溯源清单），含 quad / singleton / 线粒体分支，以及 CNV 证据门控、WES 外显子覆盖提示、WGS Delly 2.6 封装 |
 | `pipeline/docs/` | SOP：家系 WES 病例分析标准流程与踩坑记录 |
 | `pipeline/README.md` | 流水线详细说明：硬件门槛、运行顺序、双机分工 |
 | `environment.yml` | 工具版本锁定（本机 conda 与容器共用同一份） |
@@ -13,6 +13,16 @@
 
 > ⛔ **本仓库不含任何病例数据**：fastq/BAM/CRAM/VCF、报告、病例 config、HPO 文件、参考库都不进仓库（见 `.gitignore`）。
 > 病例配置请从 `pipeline/scripts/config.example.sh` 复制为 `config.sh` 后修改，`config.sh` 已被忽略。
+
+> **跨 agent 使用约定**：`skill/` 是 Antigravity 入口（使用 `read_file`/`ask_question`/
+> `run_command` 等 Antigravity 工具名）；`pipeline/` 是 Antigravity、DSH、Claude
+> 都可直接调用的纯 bash/Python 共享层。另一个宿主的技能适配应作为独立
+> **overlay** 维护，不覆盖本目录的 Antigravity 入口。`pipeline/tests/` 为共享
+> 回归夹具，任何宿主改脚本后都应运行：
+>
+> ```bash
+> python3 -m unittest discover -s pipeline/tests -v
+> ```
 
 ## 一、本机直跑（macOS / Linux，conda）
 
@@ -78,3 +88,21 @@ REFS=/data/genomics/refs DATA=/data/seqdata/CASE0001/raw OUT=/data/genomics CASE
 - **CRAM 版本**：samtools 1.22+ 默认写 CRAM 3.1，GATK 4.6 只认 3.0，02 已显式指定 `version=3.0`。
 - **脚本保持 bash 3.2 兼容**（macOS 自带 bash），不使用关联数组。
 - 所有变异结论须经有资质实验室复核与遗传咨询后方可用于临床决策。
+
+## 四、2026-12-22 更新摘要
+
+- **临床辅助定位**：典型单个家系 WES 无同批正常对照时，不把外显子深度比当独立 CNV
+  检出；已有跨批 CMA 阳性只能作阳性对照，不能声称阈值已校准。
+- **CNV 证据门控** `pipeline/scripts/cnv_evidence_gate.py`：只有
+  `confirmed_by_orthogonal`（CMA/CNV-seq/MLPA/qPCR 等，带方法/证据）可进正式 CNV
+  五段式评分；`screen_positive_unconfirmed` 只能留专业版待验证；`not_callable`/
+  `no_screen_signal_under_limitations` 不可写“排除 CNV”。
+- **WES** `wes_exon_coverage_hint.py`：refGene 最长 CDS 转录本外显子 → mosdepth →
+  样本内常染色体中位深度归一化；同基因连续 ≥2 个同向外显子才给未确认提示。
+- **WGS** `wgs_delly_wrapper.sh`：Delly 2.6 的 `delly sr`（不是旧版 `delly call`）与
+  每样本 `delly cnv -m germline`，PASS 过滤后转未确认候选并自动过门控；
+  X/Y CNV 默认跳过。`delly_to_cnv_candidates.py` 同时输出 SV 审阅表。
+- **AlphaGenome**：移出临床路径。官方免费 API 限非商业/理论研究、不得用于临床决策；
+  不在报告证据链/PP3/BP4 中，剪接验证优先 RNA-seq/minigene。
+- **收口修复**：`98`/`99` 已支持 Trio/Quad/Singleton，含 WES/WGS 量级测试。
+- **测试**：`pipeline/tests/` 共 31 项合成契约测试，不读取真实病例。

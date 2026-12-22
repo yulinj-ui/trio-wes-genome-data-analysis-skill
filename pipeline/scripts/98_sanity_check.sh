@@ -30,44 +30,84 @@ rng(){ # rng <名称> <实测值> <下限> <上限> <超范围时的提示>
   local name="$1" v="$2" lo="$3" hi="$4" hint="$5"
   if ! [ "${v:-}" -eq "${v:-}" ] 2>/dev/null; then fail "$name: 取不到数值（很可能是静默失效）。$hint"; return; fi
   if [ "$v" -lt "$lo" ] || [ "$v" -gt "$hi" ]; then
-    fail "$name = $v，超出合理区间 [$lo, $hi]。$hint"
-  else ok "$name" "$v （区间 $lo–$hi）"; fi
+    fail "$name = ${v}，超出合理区间 [$lo, $hi]。$hint"
+  else ok "$name" "$v （区间 ${lo}–${hi}）"; fi
 }
 
 echo "════════════════════════════════════════════════════════════"
 echo " 产物量级断言  CASE_ID=${CASE_ID:-<未设>}  $(date '+%F %H:%M')"
 echo "════════════════════════════════════════════════════════════"
 
-VCF="$RESULTDIR/trio.filtered.vcf.gz"; ANN="$RESULTDIR/trio.annot.vcf.gz"
+FM="${FAMILY_MODE:-trio}"
+case "$FM" in
+  trio)      NSAMP=3; NEXP_PAIR=3; VP=trio ;;
+  quad)      NSAMP=4; NEXP_PAIR=6; VP=trio ;;
+  singleton) NSAMP=1; NEXP_PAIR=0; VP=proband ;;
+  *) echo "❌ FAMILY_MODE=$FM 非法（应为 trio / quad / singleton）—— 禁止继续。" >&2; exit 1 ;;
+esac
+if [ -n "${VCF_PREFIX:-}" ] && [ "$VCF_PREFIX" != "$VP" ]; then
+  echo "❌ FAMILY_MODE=$FM 要求 VCF_PREFIX=${VP}，当前 VCF_PREFIX=$VCF_PREFIX —— 配置与产物契约不一致。" >&2
+  exit 1
+fi
+VCF="$RESULTDIR/${VP}.filtered.vcf.gz"; ANN="$RESULTDIR/${VP}.annot.vcf.gz"
 QUADVCF="$RESULTDIR/quad.filtered.vcf.gz"
 KING="$RESULTDIR/qc/king_kinship.txt"
-FM="${FAMILY_MODE:-trio}"
-if [ "$FM" = "quad" ]; then NEXP_PAIR=6; NSAMP=4; else NEXP_PAIR=3; NSAMP=3; fi
-echo "  [声明] FAMILY_MODE=$FM （期望 $NSAMP 样本 / $NEXP_PAIR 个配对）"
-PED="$RESULTDIR/trio.ped"; PAIRS="$RESULTDIR/qc/somalier/trio.pairs.tsv"
-[ -f "$PAIRS" ] || PAIRS="$RESULTDIR/qc/somalier.pairs.tsv"
+PED="$RESULTDIR/trio.ped"
+case "$FM" in
+  trio)
+    PAIRS="$RESULTDIR/qc/somalier/trio.pairs.tsv"
+    [ -f "$PAIRS" ] || PAIRS="$RESULTDIR/qc/somalier.pairs.tsv" ;;
+  quad)
+    # 02bq_qc_quad.sh 的产物在这里；不能误用旧的 trio.pairs.tsv（只有 3 行）。
+    PAIRS="$RESULTDIR/qc/somalier_quad/quad.pairs.tsv" ;;
+  singleton)
+    PAIRS="" ;;
+esac
+if [ "$FM" = "quad" ]; then
+  echo "  [声明] FAMILY_MODE=quad （全模式 4 样本 / 6 个配对；主 VCF=抽出 trio 的 3 样本，另查 quad VCF）"
+else
+  echo "  [声明] FAMILY_MODE=$FM （全模式 $NSAMP 样本 / $NEXP_PAIR 个配对）"
+fi
 
-# ---- 1. 样本身份：VCF 里的样本必须就是 config 里的三个人 -------------------
+# ---- 1. 样本身份：主 VCF 必须与声明的 FAMILY_MODE 相符 ---------------------
 if [ -f "$VCF" ]; then
   cols=$(bcftools query -l "$VCF" | tr '\n' ' ')
-  for s in "$ID_FETUS" "$ID_MOTHER" "$ID_FATHER"; do
-    case " $cols " in *" $s "*) :;; *) fail "VCF 中找不到样本 $s。实际样本: [$cols]。config 与结果不是同一个病例！";; esac
-  done
-  [ "$ERR" = 0 ] && ok "VCF 样本身份与 config 一致" "$cols"
-  # 列顺序：05 硬编码 GEN[0]=先证者 GEN[1]=母 GEN[2]=父，错位不报错但结论全反
+  ncols=$(bcftools query -l "$VCF" | wc -l | tr -d ' ')
+  identity_ok=1
   first=$(bcftools query -l "$VCF" | head -1)
-  [ "$first" = "$ID_FETUS" ] || fail "VCF 第一列是 $first 而非先证者 $ID_FETUS。
-     05 脚本硬编码 GEN[0]=先证者，此处错位会让父母基因型张冠李戴且【不报错】。
-     修复：改样本 ID 使字母序为 先证者<母<父（如 P1_/P2_/P3_ 前缀），重跑 03。"
+  if [ "$FM" = "singleton" ]; then
+    [ "$ncols" = 1 ] || { fail "FAMILY_MODE=singleton 但 $VCF 有 $ncols 个样本（应仅先证者 1 个）: [$cols]。疑似把 Trio/Quad 数据当成单人数据。"; identity_ok=0; }
+    if [ "$first" = "$ID_FETUS" ]; then :; else fail "singleton 主 VCF 唯一列是 '$first'，不是 config 的先证者 '$ID_FETUS'。"; identity_ok=0; fi
+    for pair in "ID_MOTHER=${ID_MOTHER:-}" "ID_FATHER=${ID_FATHER:-}" "ID_FETUS1=${ID_FETUS1:-}"; do
+      if [ -n "${pair#*=}" ]; then
+        fail "FAMILY_MODE=singleton 但 ${pair%%=*} 仍非空（${pair#*=}）—— 疑为上一例 Trio/Quad 的配置残留。"
+        identity_ok=0
+      fi
+    done
+  else
+    [ "$ncols" = 3 ] || { fail "FAMILY_MODE=$FM 的主 VCF $VCF 应有 3 个样本，实际 $ncols 个: [$cols]。"; identity_ok=0; }
+    for s in "$ID_FETUS" "$ID_MOTHER" "$ID_FATHER"; do
+      bcftools query -l "$VCF" | grep -qx "$s" \
+        || { fail "VCF 中找不到样本 ${s}。实际样本: [$cols]。config 与结果不是同一个病例！"; identity_ok=0; }
+    done
+    # 列顺序：05 硬编码 GEN[0]=先证者 GEN[1]=母 GEN[2]=父，错位不报错但结论全反
+    if [ "$first" = "$ID_FETUS" ]; then :; else
+      fail "VCF 第一列是 $first 而非先证者 ${ID_FETUS}。
+       05 脚本硬编码 GEN[0]=先证者，此处错位会让父母基因型张冠李戴且【不报错】。
+       修复：改样本 ID 使字母序为 先证者<母<父（如 P1_/P2_/P3_ 前缀），重跑 03。"
+      identity_ok=0
+    fi
+  fi
+  [ "$identity_ok" = 1 ] && ok "VCF 样本身份/数量与声明一致" "$cols"
 else fail "缺 $VCF"; fi
 
 # ---- 2. 变异总数 -----------------------------------------------------------
 if [ -f "$VCF" ]; then
   n=$(bcftools view -H "$VCF" 2>/dev/null | wc -l | tr -d ' ')
   if [ "${ASSAY:-WES}" = "WES" ]; then
-    rng "PASS 变异总数(WES)" "$n" 20000 120000 "WES trio 通常 3-6 万。过低→捕获区间或过滤有问题；过高→可能没限定在 CDS。"
+    rng "PASS 变异总数(WES)" "$n" 20000 120000 "WES（${FM}）经验值。过低→捕获区间或过滤有问题；过高→可能没限定在 CDS。"
   else
-    rng "PASS 变异总数(WGS)" "$n" 3000000 8000000 "WGS trio 通常 400-600 万。"
+    rng "PASS 变异总数(WGS)" "$n" 3000000 8000000 "WGS（${FM}）经验值。"
   fi
 fi
 
@@ -85,28 +125,34 @@ king_verdict(){   # 返回 0=KING 确认家系成立  1=KING 判定不成立  2=
   n1=$(awk '$0 ~ /一级亲/ {c++} END{print c+0}' "$KING")
   [ "$n1" -ge "$((NSAMP-1))" ] && return 0 || return 1
 }
-if [ -f "$PAIRS" ]; then
-  bad=$(awk -F'\t' 'NR>1 && $17==0.5 && ($3<0.40 || $3>0.60){c++} END{print c+0}' "$PAIRS")
-  npair=$(awk 'NR>1' "$PAIRS" | wc -l | tr -d ' ')
-  [ "$npair" -ge 3 ] || fail "somalier pairs 只有 $npair 行（trio 应 3 行 / quad 应 6 行）"
-  if [ "$bad" = 0 ]; then
-    ok "亲缘门：somalier 所有期望亲子对的 relatedness 在 0.40–0.60"
-  else
-    king_verdict; kv=$?
-    case $kv in
-      0) warn "亲缘门：somalier 有 $bad 对亲子落在 0.40–0.60 之外，但 KING-robust 独立重算确认家系成立
-     （见 $KING）。判定为 somalier 估计量偏移，非家系问题。
+if [ "$FM" = "singleton" ]; then
+  # 无父母/对照样本，无法跑 somalier 亲缘或 PED 门。这里只记录能力边界，
+  # 不能在报告或 manifest 中写成“亲缘已验证”。
+  ok "Singleton：无父母样本可做亲缘门" "亲缘/KING/PED 跳过；报告须明确未验证"
+else
+  if [ -f "$PAIRS" ]; then
+    bad=$(awk -F'\t' 'NR>1 && $17==0.5 && ($3<0.40 || $3>0.60){c++} END{print c+0}' "$PAIRS")
+    npair=$(awk 'NR>1' "$PAIRS" | wc -l | tr -d ' ')
+    [ "$npair" = "$NEXP_PAIR" ] \
+      || fail "somalier pairs 有 $npair 个配对（$FM 应为 $NEXP_PAIR 个）；检查是否误用了其他模式的 pairs 文件: $PAIRS"
+    if [ "$bad" = 0 ]; then
+      ok "亲缘门：somalier 所有期望亲子对的 relatedness 在 0.40–0.60"
+    else
+      king_verdict; kv=$?
+      case $kv in
+        0) warn "亲缘门：somalier 有 $bad 对亲子落在 0.40–0.60 之外，但 KING-robust 独立重算确认家系成立
+     （见 ${KING}）。判定为 somalier 估计量偏移，非家系问题。
      ⛔ 报告中必须写明【somalier 触发断言失败 → 经 KING 仲裁通过】的完整过程，不得只写\"亲缘门通过\"。" ;;
-      1) fail "亲缘门：somalier 有 $bad 对异常，且 KING-robust 仲裁【也未确认】一级亲关系（见 $KING）。
+        1) fail "亲缘门：somalier 有 $bad 对异常，且 KING-robust 仲裁【也未确认】一级亲关系（见 ${KING}）。
      禁止继续家系推理 —— 高度怀疑样本互换或非亲生。" ;;
-      2) fail "亲缘门：somalier 有 $bad 对期望为亲子的关系落在 0.40–0.60 之外，且【未跑 KING 仲裁】。
+        2) fail "亲缘门：somalier 有 $bad 对期望为亲子的关系落在 0.40–0.60 之外，且【未跑 KING 仲裁】。
      ⛔ 不得手动放行。请先跑: bash 02c_king_kinship.sh
      （KING-robust 不依赖等位基因频率面板，是本门的独立仲裁手段）" ;;
-    esac
+      esac
+    fi
+  else
+    fail "缺 $FM 的 somalier pairs.tsv（${PAIRS}）→ 【亲缘门未通过】。注意 02b 曾有 bug：relate 失败后仍打印'✅ QC 完成'，不要仅凭日志里的对勾就认为亲缘门跑过了。"
   fi
-else
-  fail "缺 somalier pairs.tsv → 【亲缘门未通过】。注意 02b 曾有 bug：relate 失败后仍打印'✅ QC 完成'，
-     不要仅凭日志里的对勾就认为亲缘门跑过了。"
 fi
 
 # ---- 3b. quad 专项产物断言 ------------------------------------------------
@@ -132,13 +178,27 @@ if [ "$FM" = "quad" ]; then
   fi
 fi
 
-[ -f "$PED" ] && ok "PED 在位" || fail "缺 $PED"
+if [ "$FM" = "singleton" ]; then
+  [ -f "$PED" ] && warn "Singleton 结果目录竟有 ${PED}，疑似上一例残留；本模式不使用它" || :
+else
+  [ -f "$PED" ] && ok "PED 在位" || fail "缺 $PED"
+fi
 
 # ---- 4. 注释链：每一环都可能"静默注释 0 条" -------------------------------
+na=0; nc=0; ns=0; ndn=0
 if [ -f "$ANN" ]; then
-  na=$(bcftools view -H "$ANN" 2>/dev/null | grep -c 'ANN='    || echo 0)
-  nc=$(bcftools view -H "$ANN" 2>/dev/null | grep -c 'CLNSIG=' || echo 0)
-  ns=$(bcftools view -H "$ANN" 2>/dev/null | grep -c 'SpliceAI='|| echo 0)
+  # WGS 可达 3–8 百万行；只扫注解 VCF 一次，同时数 snpEff/ClinVar/SpliceAI/de novo。
+  counts=$(bcftools view -H "$ANN" 2>/dev/null | awk '
+    BEGIN { na=0; nc=0; ns=0; nd=0 }
+    {
+      if (index($0,"ANN=")) na++
+      if (index($0,"CLNSIG=")) nc++
+      if (index($0,"SpliceAI=")) ns++
+      if (index($0,"hiConfDeNovo")) nd++
+    }
+    END { print na, nc, ns, nd }
+  ' || echo "0 0 0 0")
+  read -r na nc ns ndn <<< "${counts:-0 0 0 0}"
   [ "$na" -gt 0 ] && ok "snpEff ANN=" "$na 条" || fail "snpEff 注释 0 条 —— 典型无 JDK 症状（wrapper 无 Java 时正常退出、退出码 0）。"
   [ "$nc" -gt 0 ] && ok "ClinVar CLNSIG=" "$nc 条" || fail "ClinVar 注释 0 条。注意 ClinVar VCF 不带 chr 前缀但 SnpSift 能正确匹配，
      不要误以为是染色体命名问题去'修'一个不存在的 bug —— 先查 JDK 与 ClinVar 文件本身。"
@@ -149,8 +209,13 @@ if [ -f "$ANN" ]; then
 else fail "缺 $ANN"; fi
 
 # ---- 5. 候选表量级：本次最危险的一类（panel 张冠李戴）---------------------
-T1="$RESULTDIR/candidates/tier1_panel_hits.tsv"
-CAND="$RESULTDIR/candidates/candidates.tsv"
+if [ "$FM" = "singleton" ]; then
+  T1="$RESULTDIR/candidates/tier1_pheno_hits.tsv"
+  CAND="$RESULTDIR/candidates/candidates_singleton.tsv"
+else
+  T1="$RESULTDIR/candidates/tier1_panel_hits.tsv"
+  CAND="$RESULTDIR/candidates/candidates.tsv"
+fi
 if [ -f "$T1" ]; then
   nrow=$(( $(wc -l < "$T1") - 1 ))
   ngene=$(awk -F'\t' 'NR>1{print $5}' "$T1" | sort -u | wc -l | tr -d ' ')
@@ -177,7 +242,11 @@ if [ -f "$T1" ]; then
      否则无法判定 PANEL_FILE 是本病例的还是上一病例的残留。" ;;
   esac
 
-  if [ "$npanel" -gt 5000 ]; then
+  if [ "$FM" = "singleton" ]; then
+    # Singleton 的 tier1 来自可选 PHENO_PANEL 基因→HPO 映射；未配置时合法为空。
+    [ "$nrow" -gt 0 ] && ok "Singleton 表型命中 tier1" "$nrow 行 / $ngene 基因" \
+      || warn "Singleton 的 tier1_pheno_hits.tsv 无行（未配置表型基因映射或确无命中）——不得把它写成‘已排除表型相关候选’，须看 candidates_singleton.tsv。"
+  elif [ "$npanel" -gt 5000 ]; then
     # 全外显子无分层：先证者携带的罕见中高危害变异，正常在数百条量级
     rng "候选表行数(全基因扫描)" "$nrow" 100 3000 \
       "全外显子扫描却只有个位/十位数候选，几乎一定是 PANEL_FILE 被静默换成了小 panel。
@@ -188,20 +257,32 @@ if [ -f "$T1" ]; then
     warn "当前用的是小 panel（$npanel 基因）。请确认这是本病例表型对应的 panel，
      而不是上个病例的残留 —— 小 panel 出少量候选看起来完全正常，不会触发任何告警。"
   fi
-  # 候选基因必须是 panel 的子集，否则说明两者根本不是一次运行的产物
-  notin=$(awk -F'\t' 'NR>1{print $5}' "$T1" | sort -u | grep -vxF -f <(grep -v '^#' "$PANEL_FILE" | cut -f1) 2>/dev/null | head -5)
-  [ -z "$notin" ] && ok "候选基因均在 PANEL_FILE 内" || fail "候选表中出现 PANEL_FILE 之外的基因: $(echo $notin)
-     → 候选表与当前 PANEL_FILE 不是同一次运行的产物，请重跑 05。"
-else warn "缺 $T1（未跑 05？）"; fi
+  # 候选基因必须是 panel 的子集，否则说明两者根本不是一次运行的产物。
+  # 空 tier1 时不能把空集误报成“全部在 panel 内”。
+  if [ "$nrow" -eq 0 ]; then
+    warn "tier1 无数据行，无法核对候选基因是否在 PANEL_FILE 内；须检查完整初筛候选表。"
+  else
+    notin=$(awk -F'\t' 'NR>1{print $5}' "$T1" | sort -u | grep -vxF -f <(grep -v '^#' "$PANEL_FILE" | cut -f1) 2>/dev/null | head -5)
+    [ -z "$notin" ] && ok "候选基因均在 PANEL_FILE 内" || fail "候选表中出现 PANEL_FILE 之外的基因: $(echo $notin)
+       → 候选表与当前 PANEL_FILE 不是同一次运行的产物，请重跑 05。"
+  fi
+else warn "缺 ${T1}（未跑 05？）"; fi
 
 if [ -f "$CAND" ]; then
   nc2=$(( $(wc -l < "$CAND") - 1 ))
-  rng "严格模型候选(de novo/AR/XL)" "$nc2" 1 500 "为 0 说明 slivar 模型全落空，先查 PED 与样本列顺序。"
+  if [ "$FM" = "singleton" ]; then
+    rng "Singleton 初筛候选(未定相/未验证)" "$nc2" 1 20000 "为 0 先查 s05 输入、样本基因型列与过滤阈值；Singleton 的候选不是‘已确认致病变异’。"
+  else
+    rng "严格模型候选(de novo/AR/XL)" "$nc2" 1 500 "为 0 说明 slivar 模型全落空，先查 PED 与样本列顺序。"
+  fi
+else
+  warn "缺 ${CAND}（未跑 05 / s05？）"
 fi
 
-# ---- 6. de novo 数量：WES trio 的经验区间 ----------------------------------
-if [ -f "$ANN" ]; then
-  ndn=$(bcftools view -H "$ANN" 2>/dev/null | grep -c 'hiConfDeNovo' || echo 0)
+# ---- 6. de novo 数量：仅 Trio/Quad 有父母对照 ------------------------------
+if [ "$FM" = "singleton" ]; then
+  ok "Singleton：不判本地 de novo" "无父母对照；不得赋 PS2/PM6 或把 AD 候选写成 confirmed de novo"
+elif [ -f "$ANN" ]; then
   rng "hiConfDeNovo 数" "$ndn" 1 300 "真实 de novo 编码区通常个位数，其余多为 HLA/黏蛋白/重复区伪影；
      为 0 → 查 PED 与 03b 是否跑过；过高 → 查是否样本关系错配。"
 fi

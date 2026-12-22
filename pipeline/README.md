@@ -54,6 +54,7 @@ bash 03_call_trio.sh          # 联合 call → trio VCF + PED
 bash 03b_denovo_refine.sh     # de novo 后验精修 → hiConf/loConfDeNovo 分层
 bash 04_annotate.sh           # snpEff + ANNOVAR-dbNSFP + ClinVar + SpliceAI
 bash 05_inheritance_filter.sh # AD/de novo · AR纯合 · AR复合杂合 · XL 候选表
+bash 98_sanity_check.sh        # 出报告前量级与 FAMILY_MODE 契约断言，FAIL 禁止出报告
 bash 99_manifest.sh           # 生成溯源清单 manifest.json（每次跑完/重跑后都要更新）
 # 06：回到 Claude 对话，按 06_interpret_with_claude.md 做排序+ACMG+报告
 # 07_benchmark_giab.sh：GIAB HG002 trio 基准，仅换机/改流程后做临床级验证时跑
@@ -76,3 +77,74 @@ bash 99_manifest.sh           # 生成溯源清单 manifest.json（每次跑完/
 ## 合规与免责
 本流程为科研/临床辅助分析，所有变异结论须经**有资质实验室**复核与遗传咨询后方可用于临床决策；
 致病性判读遵循 ACMG/AMP 指南，报告须显式声明分析盲区（见 `06` 表）。
+
+## 收口脚本的三模式回归夹具
+
+`98_sanity_check.sh` / `99_manifest.sh` 已支持 Trio / Quad / Singleton：
+`98` 检查注释/候选文件前缀、VCF 样本数与模式一致性（Singleton 恰为先证者、Quad
+必须有自己的 six-pair 文件），不再把 `trio.*`、父母 PED、somalier 或 de novo
+强套给 Singleton；`99` 按模式写样本与 MCC，缺对照写明确状态而不是已评估阴性。
+
+```bash
+python3 -m unittest discover -s pipeline/tests -v
+```
+
+回归夹具全部在临时目录合成（不读真实病例，不依赖 conda 或实际 bcftools）。模式/清单
+15 项 + CNV 门控 6 项 + WES 覆盖提示 5 项 + WGS Delly 5 项 = **31 项**；模式部分覆盖三模式 WES 正例、WGS 下 Trio/Quad/Singleton 的 3,100,000 行量级正例、
+“标 WGS 但只有 WES 数量仍 FAIL”的阈值反例、Singleton 三样本/残留父母 ID 拒绝、
+Quad 错用旧 `trio.pairs.tsv`、Trio 配对不足、非法模式/VCF_PREFIX、manifest 字段与
+残留 Trio 产物隔离。WGS 大计数由测试桩流式生成而不写大文件；真实 WGS 的检测质量
+和性能仍需真实数据验证。详见 `pipeline/tests/README.md`。这些是收口契约测试，
+不替代真实数据的端到端验证。
+
+## 临床辅助定位：CNV 证据必须先过门控
+
+典型单个家系 WES 没有同捕获批次正常对照时，外显子深度只作有限筛查，
+不能独立确诊或写阴性。`cnv_candidates.tsv` 先跑：
+
+```bash
+python3 scripts/cnv_evidence_gate.py \
+  --input "$RESULTDIR/cnv/cnv_candidates.tsv" --outdir "$RESULTDIR/cnv"
+```
+
+只有 `cnv_confirmed_for_acmg.tsv` 的 `confirmed_by_orthogonal` 行可进正式 CNV
+五段式评分；`screen_positive_unconfirmed` 只留专业版待验证候选（未确认没有
+分级/诊断效力），`not_callable`/`no_screen_signal_under_limitations` 不能写
+“已排除 CNV”。已有 CMA 阳性病例只能作跨批阳性对照，不能证明阈值已校准。
+AlphaGenome 不进入临床报告证据链；详见技能 `references/cnv-sv-and-alphagenome.md`。
+`test_cnv_evidence_gate.py` 覆盖 6 项门控合同，不代表实际 CNV 检出灵敏度。
+
+## WES 候选基因外显子覆盖提示（无同批 PoN）
+
+`wes_exon_coverage_hint.py` 不输出 CNV 阴性或确诊：
+
+1. `prepare --refgene ... --genes-file ... --out-bed ...`：按候选基因从
+   ANNOVAR hg38 refGene 取 CDS 最长转录本，写 `GENE|E###` 的 4 列外显子 BED。
+2. 每样本用 `mosdepth --no-per-base --by <candidate_bed> <prefix> <final.cram>` 产出
+   `coverage/<SID>.regions.bed.gz`。
+3. `scan --case-id ... --family-mode trio|quad|singleton --coverage-dir ... --outdir ...`
+   加对应角色 `--proband/--mother/--father/--sibling`。它按样本内常染色体中位深度
+   归一化，只在同一基因内找**连续 ≥2 个**同向超阈外显子，给
+   `screen_positive_unconfirmed`；单外显子和低覆盖分别进入“未筛到/不可评估”，不冒充阴性。
+
+输出 `wes_cnv_candidates.tsv`（可再进 CNV gate）、`wes_exon_metrics.tsv`、
+`wes_gene_summary.tsv`、`wes_hint_summary.json`。默认 `--screen-low 0.65` /
+`--screen-high 1.35` 是可覆盖的**未校准筛查参数**，不是临床 cutoff；X/Y 跳过。
+Trio/Quad 的 `family_observation` 仅记录同向信号是否见于其他样本，不等于遗传或确诊。
+测试 `test_wes_exon_coverage_hint.py` 用合成 refGene+mosdepth 表验证这些契约。
+
+## WGS Delly 2.6 封装
+
+```bash
+bash scripts/wgs_delly_wrapper.sh all       # 或 sr / cnv
+```
+
+必须 `ASSAY=WGS`。按 `all_sample_ids` 传所有 `$WORKDIR/<ID>/<ID>.final.cram`：
+`delly sr`（2.6 的 SV 发现命令，旧 `delly call` 已不存在）→ `delly filter -f germline -p`，
+每样本 `delly cnv -m germline` → 同样的 PASS 过滤。`DELLY_EXCLUDE_BED` 可传 `-x` 排除区；
+没有时须注明未做 mask。封装自动调用 `delly_to_cnv_candidates.py`，产出
+`wgs_delly_sv_candidates.tsv`（所有 SV 类型供审阅）和
+`wgs_delly_cnv_candidates.tsv`（仅常染色体 PASS DEL/DUP 且有 alt carrier，全部
+`screen_positive_unconfirmed`），并自动运行 `cnv_evidence_gate.py`（confirmed 必为 0，
+除非以后补正交确认）。X/Y CNV 在此版默认跳过；raw VCF/BCF 仍保留。真实 WGS 的
+调用质量、性能和阳性率尚未验证，测试只验证命令/转换/门控契约。

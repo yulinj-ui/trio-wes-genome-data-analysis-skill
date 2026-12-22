@@ -18,8 +18,18 @@
    - **规则**：最终 ACMG 证据判定（PP3/BP4 积分）**一律以精评阶段 `dbNSFP 5.4a` + Step 0 VariantValidator/GeneBe 双源验证结果为准**；若与初筛 `4.7a` 或 snpEff 转录本命名存在差异，在报告中一行注明原因。
 3. **缺失外部技能的本机替代**：
    - 原仓库 `06_interpret_with_claude.md` 提及的 `franklin-variant-lookup` 与 `prenatal-report-interpreter` 本机未安装；
-   - 外部数据库对标改由 `gene-variant-pathogenicity` 内置三源取数（VariantValidator / GeneBe / ClinVar / gnomAD / ClinGen CSpec）+ 本机 `genomics` 插件（`clinvar-database`、`gnomad-database`、`ensembl-database`、`alphagenome-*`）补齐；
+   - 外部数据库对标改由 `gene-variant-pathogenicity` 内置三源取数（VariantValidator / GeneBe / ClinVar / gnomAD / ClinGen CSpec）补齐；若本机另有 `clinvar-database` / `gnomad-database` / `ensembl-database` 等插件才使用，没有则明确写未执行，不用 AlphaGenome 替代临床证据；
    - 报告格式统一采用 `gene-variant-pathogenicity` 的产前/临床十模块风格并外加本流程的病例摘要、质控小结与盲区声明。
+4. **临床辅助的 CNV 证据门控（2026-12-22 更新）**：
+   - 无同批次正常对照的 WES 深度信号、Delly 发现都只能是 `screen_positive_unconfirmed`；
+     只有 `cnv_evidence_gate.py` 的 `cnv_confirmed_for_acmg.tsv` 中
+     `evidence_status=confirmed_by_orthogonal`（有 confirmation_method/
+     confirmation_evidence）才可进入正式 CNV 五段式评分。
+   - 未确认 CNV 只能在专业版列为待验证候选，不能赋 ACMG/CNV 分级或写进患者版；
+     `not_callable`/`no_screen_signal_under_limitations` 不得写成“排除 CNV”。
+5. **AlphaGenome 不进入临床路径**：官方免费 API 限非商业/理论研究且不作临床决策，
+   不将其分数写入 PP3/BP4、ACMG/CNV 证据链或患者版。剪接/非编码证据优先
+   RNA-seq/minigene；SpliceAI Indel 库缺失须明确列为未充分评估。
 
 ---
 
@@ -57,7 +67,10 @@ variant:
     incomplete_penetrance_note: "<若遗传自健康亲代，是否已知外显不全>"
     skewed_xci_note: "<若女性 XLR 杂合>"
     germline_mosaicism_note: "<若复发病例父母 CRAM mpileup 检出极低 VAF>"
-    alphagenome_summary: "<若阶段⑤-B 跑过 AlphaGenome，附模态/组织/方向与 Atlas 链接>"
+    cnv_evidence_status: "confirmed_by_orthogonal | screen_positive_unconfirmed | not_callable | no_screen_signal_under_limitations | refuted_by_orthogonal"
+    cnv_confirmation_method: "<confirmed 时必填：CMA/CNV-seq/MLPA/qPCR 等>"
+    cnv_confirmation_evidence: "<confirmed 时必填：脱敏报告号或证据引用>"
+    alphagenome: "not_used_in_clinical_path"
 ```
 
 ---
@@ -75,6 +88,8 @@ variant:
    - 核对是否把 **同一对父母的重复传递** 误计入 PP1/PS4；
    - 核对 **表型-基因疾病谱匹配度** 是否诚实客观；
    - 核对 **singleton 模式** 是否误赋了需要父母验证的 `PS2/PM6` 或已定相 `PM3`。
+   - 核对 **CNV 是否只有 `confirmed_by_orthogonal` 才进入正式 CNV 评分**；
+     无同批 PoN 的 WES 提示不得被当作确诊或写成阴性。
 
 ---
 
@@ -89,3 +104,5 @@ variant:
      --password <8位密码>
    ```
 3. 报告末尾必须保留**免责声明**与**本流程技术覆盖盲区表**。
+4. 报告应单列 CNV 证据状态：正式 CNV 评分只引用 `cnv_confirmed_for_acmg.tsv`；
+   专业版可将 `cnv_professional_pending.tsv` 列为未确认待验证候选，患者版确认前不列。

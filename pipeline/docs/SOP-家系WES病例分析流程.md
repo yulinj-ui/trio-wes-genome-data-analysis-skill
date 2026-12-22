@@ -103,10 +103,21 @@
 3. **多等位基因位点(GT=0/2这类)需人工复核**,slivar等工具对multiallelic site的模型判断容易出错
 4. 若涉及"跨多次妊娠复发"场景,**明确检查候选变异是否在所有相关个体/妊娠中都存在**——若只在其中一次妊娠出现,对"复发"这个问题的解释力就弱
 
-### CNV补充扫描(可选但推荐,尤其标准SNV/indel流程"阴性"时)
-- 小样本(单trio)不适合GATK gCNV/XHMM这类需要大参考panel的工具
-- 可行方案:①复用已有mosdepth区间深度数据做手动比值扫描(零新依赖,几分钟出结果)②ExomeDepth(专为小队列设计)③CNVkit(flat reference模式)
-- 手动比值扫描要点:**必须按每个样本自身的整体测序深度归一化后再比较**,不能直接比较原始深度(不同样本测序深度可能差异很大)
+### CNV补充扫描(临床辅助 + 证据门控，2026-12-22 更新)
+- 典型单个家系 WES 没有同捕获批次正常对照（PoN）；小样本也不适合 GATK gCNV/XHMM
+  这类需要大参考 panel 的工具。已有跨批 CMA 阳性只能作阳性对照，不能证明阈值已校准。
+- WES 运行 `wes_exon_coverage_hint.py prepare`（从 refGene 选候选基因最长 CDS 转录本
+  的外显子 BED）→ 每样本 `mosdepth --by <BED>` → `scan`。按样本内常染色体外显子
+  中位深度归一化；同基因连续 ≥2 个同向外显子才写 `screen_positive_unconfirmed`。
+  单外显子/低覆盖分别为未筛到/不可评估，不得写“CNV 阴性”；X/Y 本轮未评估。
+- WGS 运行 `wgs_delly_wrapper.sh all|sr|cnv`：Delly 2.6 的 SV 子命令是 `sr`（旧
+  `delly call` 不存在）与每样本 `delly cnv -m germline`；PASS 过滤后用
+  `delly_to_cnv_candidates.py` 生成 SV 审阅表和 CNV 待验证表。
+- 任何 CNV 候选必须先过 `cnv_evidence_gate.py`。只有
+  `confirmed_by_orthogonal`（CMA/CNV-seq/MLPA/qPCR 等，带方法/证据）可进正式 CNV
+  五段式评分；未确认只能留在专业版待验证，患者版确认前不列。AlphaGenome 不进入
+  临床路径；剪接/非编码证据优先 RNA-seq/minigene。
+- 不能只比较原始深度；也不能只用“胎儿 ÷ 父母均值”作唯一判断（父母可能同样携带）。
 
 ---
 

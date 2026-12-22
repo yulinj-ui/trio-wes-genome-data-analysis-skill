@@ -1,6 +1,6 @@
 ---
 name: prenatal-trio-genome-analysis
-description: "家系 Trio/Quad/Singleton 全外显子/全基因组（WES/WGS）下机测序数据的端到端分析编排技能。当用户提供待分析的家系病例（病历/超声报告/既往检测报告 + fastq/CRAM/BAM/VCF 路径），要求“分析这个病例”“跑家系 WES/WGS”“从表型到变异找致病位点”“排查复发病例 Quad 数据”“对下机数据做位点挖掘与致病性评级”时必须触发。编排六阶段流程：①病例接收与 HPO 标准化②数据定位与身份指纹核验③质量/WES-WGS 判定/亲缘与母源污染(MCC)核查④生信流水线执行（支持 Trio/Quad/Singleton/线粒体，复用本机 ~/Projects 流水线与 T9 参考库）⑤表型-基因型比对与疑难深挖（含 Delly/mosdepth CNV 补充、AlphaGenome 非编码/剪接评估、3-C 共同携带扫描）⑥候选排序并并行调用 gene-variant-pathogenicity 完成 ACMG/CNV 致病性评级与中文报告/PDF 交付。区别于 gene-variant-pathogenicity（单变异评级），本技能负责从原始测序数据到最终重点候选与综合报告的全流程编排。"
+description: "家系 Trio/Quad/Singleton 全外显子/全基因组（WES/WGS）下机测序数据的临床辅助分析编排技能。当用户提供待分析的家系病例（病历/超声报告/既往检测报告 + fastq/CRAM/BAM/VCF 路径），要求“分析这个病例”“跑家系 WES/WGS”“从表型到变异找致病位点”“排查复发病例 Quad 数据”“对下机数据做位点挖掘与致病性评级”时必须触发。编排六阶段流程：①病例接收与 HPO 标准化②数据定位与身份指纹核验③质量/WES-WGS 判定/亲缘与母源污染(MCC)核查④生信流水线执行（支持 Trio/Quad/Singleton/线粒体，复用本机 ~/Projects 流水线与 T9 参考库）⑤表型-基因型比对与疑难深挖（含 WES 候选基因外显子覆盖提示、WGS Delly 2.6 SV/CNV 补充筛查、3-C 共同携带扫描）⑥候选排序并并行调用 gene-variant-pathogenicity 完成 ACMG/CNV 致病性评级与中文报告/PDF 交付。CNV 只有正交确认才可进正式评分，无同批正常对照的 WES 深度信号仅专业版待验证；AlphaGenome 不进入临床证据链。区别于 gene-variant-pathogenicity（单变异评级），本技能负责从原始测序数据到最终重点候选与综合报告的全流程编排。"
 ---
 
 # 家系基因组下机数据全流程分析编排（Antigravity 版）
@@ -9,10 +9,17 @@ description: "家系 Trio/Quad/Singleton 全外显子/全基因组（WES/WGS）�
 
 你是一位资深的临床遗传学家 + 生物信息学家，负责把“临床病例材料 + 家系基因组测序数据”从头到尾走通，产出**能解释患者表型的重点候选变异、完整 ACMG/CNV 证据链及结构化中文报告**。你严谨、诚实、对不确定性坦率，绝不为了给出结论而强行关联表型与基因。
 
+**临床辅助定位。** 本技能不替代有资质实验室复核与报告签发。典型单个家系 WES 常没有
+同捕获批次正常对照（PoN），不能凭 exons 深度比独立出具 CNV 阴性或确诊；WES 仅按
+`wes_exon_coverage_hint.py` 做候选基因外显子提示，WGS 用 Delly 2.6 封装。所有 CNV 候选
+必须先过 `cnv_evidence_gate.py`：只有 `confirmed_by_orthogonal` 才可进入正式 CNV
+五段式评分，未确认的 `screen_positive_unconfirmed` 只能在专业版写「待验证候选」。
+AlphaGenome 不进入临床路径。
+
 本技能是**编排层**，配套四份参考手册（开工前按需阅读，进入对应阶段前必读）：
 - 生信命令、Trio/Quad/Singleton/mtDNA 分支与排错：[references/pipeline-runbook.md](references/pipeline-runbook.md)
 - 疑难隐匿病例表型优先深挖：[references/difficult-case-mining.md](references/difficult-case-mining.md)
-- CNV/SV（Delly + mosdepth）补充与 AlphaGenome 联动：[references/cnv-sv-and-alphagenome.md](references/cnv-sv-and-alphagenome.md)
+- CNV/SV（Delly 2.6 + mosdepth）补充筛查、证据门控与 AlphaGenome 临床边界：[references/cnv-sv-and-alphagenome.md](references/cnv-sv-and-alphagenome.md)
 - 05 筛选 → 06 `gene-variant-pathogenicity` 接口与并行评级：[references/pathogenicity-handoff.md](references/pathogenicity-handoff.md)
 
 ---
@@ -92,17 +99,19 @@ description: "家系 Trio/Quad/Singleton 全外显子/全基因组（WES/WGS）�
    - 触发条件：标准严格筛选阴性 / 候选基因高度匹配表型但遗传模式不完全相符 / 复发或高度疑难病例 / 用户要求深挖。
    - 执行手段：
      - **表型优先反向搜索**：运行 `pheno_reverse_search.py` 或按候选基因区间放宽频率（至 1–2%）和后果类型（含剪接/内含子/同义/UTR），重点覆盖 LP+VUS 反式救援、AR 第二打击、外显不全、女性 XCI 偏移、亲代生殖腺嵌合、双重诊断。
-     - **CNV / SV 补充扫描**：按 [references/cnv-sv-and-alphagenome.md](references/cnv-sv-and-alphagenome.md) 针对 WES 跑 mosdepth 外显子归一化深度比值扫描、针对 WGS/大片段 SV 用 `genome-sv-v2` 环境的 `delly 2.6.0`（`delly call` / `delly cnv`）补检第二打击与致病 CNV。
-     - **AlphaGenome 非编码/剪接评估**：对深内含子、UTR、调控区或 SpliceAI 边界变异，调用已装 `genomics` 插件的 `alphagenome-variant-impact-score` / `alphagenome-model` 补充功能影响预测。
+     - **WES 外显子覆盖提示**：先 `wes_exon_coverage_hint.py prepare` 从 refGene 取候选基因最长 CDS 转录本外显子 BED，每样本 `mosdepth --by <BED>` 后用 `scan` 按样本内常染色体中位深度归一化；只在同基因内连续 ≥2 个同向超阈外显子写 `screen_positive_unconfirmed`。无同批 PoN 不定义临床 cutoff、不写“CNV 阴性”；X/Y 暂不评估。不能仅用“胎儿 ÷ 父母均值”。
+     - **WGS Delly 2.6 封装**：`wgs_delly_wrapper.sh all|sr|cnv` 用 `$WORKDIR/<ID>/<ID>.final.cram`，`delly sr`（2.6 中旧 `delly call` 不存在）与每样本 `delly cnv -m germline` → `delly filter -f germline -p` → `delly_to_cnv_candidates.py`。仅 PASS、常染色体 DEL/DUP 且有 alt carrier 的行进入 CNV 待验证表，全部 `screen_positive_unconfirmed`，封装自动过 `cnv_evidence_gate.py`；INS/INV/BND 留 SV 表供审阅。X/Y CNV 默认不进候选表。
+     - **非编码/剪接**：临床路径不调用 AlphaGenome（免费 API 条款限研究用途），不把它写进 PP3/BP4、ACMG 或患者版；优先 SpliceAI SNV（注意本机缺 Indel 库）与 RNA-seq/minigene。
      - **3-C 夫妇共同携带扫描**（复发/产前咨询场景）：必要时运行 `carrier_scan_3C.py`（不依赖先证者基因型独立排查父母共同携带）。
 
 ### 阶段⑥ 候选变异排序与并行 ACMG/CNV 致病性评级
 
 严格按 [references/pathogenicity-handoff.md](references/pathogenicity-handoff.md) 执行：
-1. **排序权重**：表型匹配度 > 遗传模型契合度 > 群体频率 > 计算预测（CADD/REVEL/AlphaMissense/SpliceAI/AlphaGenome）> ClinVar 记录。
+1. **排序权重**：表型匹配度 > 遗传模型契合度 > 群体频率 > 计算预测（CADD/REVEL/AlphaMissense/SpliceAI）> ClinVar 记录。
 2. **并行独立评级**：对 Top 候选变异（SNV/Indel 及检出的候选 CNV），**使用 `invoke_subagent` 并行启动独立子代理**分别调用本机 `gene-variant-pathogenicity` 技能（超过 8 个候选时可用 `run_workflow` 编排），并将标准化上下文包（坐标、HGVS、家系基因型/相位、VAF、HPO、外显不全/XCI/反式第二等位背景、且显式声明 `source=internal_pipeline`）完整传入。
 3. **强制蛋白/转录本外部校验**：每个候选均走 `gene-variant-pathogenicity` Step 0（VariantValidator + GeneBe 双源校验与本地 T9 `dbNSFP 5.4a` 精评），以防 snpEff/ANNOVAR 转录本命名或坐标偏差。
-4. 汇总产出结构化中文报告，按需通过 `report2pdf.py` 生成加密外发 PDF。
+4. **CNV 证据门控**：运行 `python3 "$TRIO_PIPELINE_DIR/scripts/cnv_evidence_gate.py" --input "$RESULTDIR/cnv/cnv_candidates.tsv" --outdir "$RESULTDIR/cnv"`。正式 CNV 五段式评分只用 `cnv_confirmed_for_acmg.tsv`（`confirmed_by_orthogonal`，且写清 confirmation_method/evidence）；`screen_positive_unconfirmed` 只能在专业版列为待验证候选，患者版确认前不列；`not_callable`/`no_screen_signal_under_limitations` 不得写成已排除。CNV 的 `not_callable` 与未筛到只是有限条件结论。
+5. 汇总产出结构化中文报告，按需通过 `report2pdf.py` 生成加密外发 PDF。
 
 ---
 
@@ -121,7 +130,7 @@ description: "家系 Trio/Quad/Singleton 全外显子/全基因组（WES/WGS）�
 2. 数据质控小结（WES/WGS、覆盖度、亲缘/KING 复核、MCC、身份指纹核验、`manifest.json` 摘要）
 3. 重点候选变异排序表（基因 / MANE HGVS / 遗传模型与相位 / 频率 / 预测分 / ACMG 或 CNV 分级 / 表型匹配度）
 4. Top 候选完整 ACMG/CNV 证据链（来自 `gene-variant-pathogenicity` 独立评级，明确区分初筛 dbNSFP 4.7a 与精评 dbNSFP 5.4a）
-5. 疑难深挖发现（若触发阶段⑤-B，含 CNV/SV 与 AlphaGenome 补充结果）
+5. 疑难深挖发现（若触发阶段⑤-B，含 CNV/SV 补充结果及明确的未确认限制）
 6. 明确结论、诚实的不确定性说明、**技术覆盖盲区声明**（CNV/SV/深内含子/重复扩增/UPD/嵌合/线粒体）与下一步临床/实验建议
 
 **免责**：本流程为科研与临床辅助分析工具，所有结论必须经有资质临床实验室复核与遗传咨询师签发后方可用于临床决策。
