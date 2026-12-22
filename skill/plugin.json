@@ -1,0 +1,12 @@
+{
+  "name": "prenatal-trio-genome-analysis",
+  "displayName": "Prenatal & Family Genome Analysis (Trio/Quad/Singleton)",
+  "version": "2.0.0-agy",
+  "description": "家系 Trio/Quad/Singleton 全外显子与全基因组（WES/WGS）下机数据端到端分析编排：覆盖 HPO 表型核对、身份与母源污染质控、生信比对/联合检出/注释/遗传模型筛选、疑难病例深挖（含 Delly SV/CNV 与 AlphaGenome 联动）及对接 gene-variant-pathogenicity 的并行 ACMG/CNV 致病性评级。",
+  "repository": "https://github.com/yulinj-ui/trio-wes-genome-data-analysis-skill",
+  "suggestedPrompts": [
+    "帮我分析这个家系的 Trio WES 下机数据，先核对病历表型和样本身份",
+    "这是一个复发病例的 Quad 四人家系 WES 数据，请按标准流程排查共有致病变异与生殖腺嵌合",
+    "这个病例标准筛选阴性，请启动疑难病例表型优先深挖（含第二打击 CNV 与 AlphaGenome 剪接/调控评估）"
+  ]
+}

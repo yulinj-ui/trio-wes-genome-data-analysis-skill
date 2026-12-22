@@ -4,7 +4,7 @@
 
 | 目录 / 文件 | 内容 |
 |---|---|
-| `skill/prenatal-trio-genome-analysis/` | Claude 技能（编排层）：六阶段流程、两处强制核对关卡、疑难病例扩大挖掘。打包成 zip 即可上传到 claude.ai |
+| `skill/prenatal-trio-genome-analysis/` | 编排层技能（适配 Antigravity 插件与 Claude）：六阶段流程、两处强制核对关卡、Trio/Quad/Singleton/mtDNA 全模式手册、疑难深挖、Delly+mosdepth CNV/SV 与 AlphaGenome 联动、`gene-variant-pathogenicity` 并行评级交接规范 |
 | `pipeline/scripts/` | 生信流水线脚本（00 环境 → 01 参考库 → 02 比对 → 03 call → 04 注释 → 05 遗传模型筛选 → 98 量级断言 → 99 溯源清单），含 quad / singleton / 线粒体分支 |
 | `pipeline/docs/` | SOP：家系 WES 病例分析标准流程与踩坑记录 |
 | `pipeline/README.md` | 流水线详细说明：硬件门槛、运行顺序、双机分工 |
