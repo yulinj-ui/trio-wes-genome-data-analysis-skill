@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "clinical_validation": false,
+  "trio_input_records": 6,
+  "exact_allele_comparisons_against_direct_tabix": 7,
+  "genotypes_and_alt_order_preserved": true,
+  "trio_counts": {
+    "absent_from_dbnsfp": 1,
+    "matched_rows": 6,
+    "frequency_unavailable": 6,
+    "input_records": 6,
+    "matched": 6,
+    "not_supported": 1,
+    "frequency_observed": 2
+  },
+  "mitochondrial_alias_and_consequence_tests": [
+    {
+      "variant": "chrM:8527:A:C",
+      "rows": 2,
+      "aa_changes": [
+        [
+          "K",
+          "N"
+        ],
+        [
+          "M",
+          "L"
+        ]
+      ]
+    },
+    {
+      "variant": "MT:8528:T:A",
+      "rows": 2,
+      "aa_changes": [
+        [
+          "M",
+          "K"
+        ],
+        [
+          "W",
+          "R"
+        ]
+      ]
+    }
+  ],
+  "report": "/Users/peter/Library/CloudStorage/Dropbox/工作文件筐/codex项目文件夹/genome-analysis-pipeline/validation/dbnsfp-integration/runs/dbnsfp54-real-trio-v2/report.html",
+  "scope": "real GRCh38 sites and real dbNSFP; synthetic genotypes, not a clinical case or WGS performance benchmark"
+}

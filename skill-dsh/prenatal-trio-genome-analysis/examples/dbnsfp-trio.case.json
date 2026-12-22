@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "case_id": "synthetic-dbnsfp54-demo",
+  "build": "GRCh38",
+  "assay": "WGS",
+  "family_mode": "trio",
+  "samples": [
+    {
+      "id": "child",
+      "sex": "XX",
+      "father": "father",
+      "mother": "mother"
+    },
+    {
+      "id": "father",
+      "sex": "XY"
+    },
+    {
+      "id": "mother",
+      "sex": "XX"
+    }
+  ],
+  "probands": [
+    "child"
+  ],
+  "reference": "/Volumes/T9/genomics/refs/GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna",
+  "vcf": "dbnsfp-trio.vcf",
+  "resources": "resources.local.json",
+  "output": "/Users/peter/Library/CloudStorage/Dropbox/工作文件筐/codex项目文件夹/genome-analysis-pipeline/runs",
+  "tools": {
+    "bcftools": "/Users/peter/miniforge3/envs/trio/bin/bcftools",
+    "tabix": "/Users/peter/miniforge3/envs/trio/bin/tabix",
+    "snpEff": "/Users/peter/miniforge3/envs/trio/bin/snpEff"
+  },
+  "environment": {
+    "PATH": "/Users/peter/miniforge3/envs/java/lib/jvm/bin:/Users/peter/miniforge3/envs/trio/bin:/usr/bin:/bin"
+  },
+  "annotation": {
+    "snpeff": true
+  },
+  "frequency": {
+    "source": "dbnsfp"
+  },
+  "qc": {
+    "parentage_verified": false
+  }
+}

@@ -1,0 +1,332 @@
+{
+  "date": "2026-10-01",
+  "version": "2.0.1-dev",
+  "clinical_acceptance": "not_completed",
+  "tests": {
+    "unit_regression": {
+      "passed": 54,
+      "log": "dbnsfp-integration/unit-tests.log"
+    },
+    "rating_skill_offline_regression": {
+      "passed": 445,
+      "skill_version": "0.7.0-assist",
+      "meaning": "existing rating engine software tests only"
+    },
+    "vcf_workflow": {
+      "report": "runs/synthetic-singleton-final/report.html",
+      "status": {
+        "modules": {
+          "small_variant_calling": {
+            "status": "not_run",
+            "reasons": [
+              "starting from supplied VCF"
+            ]
+          },
+          "snv": {
+            "status": "completed",
+            "reasons": []
+          },
+          "roh": {
+            "status": "not_run",
+            "reasons": [
+              "not enabled"
+            ]
+          },
+          "wes_cnv": {
+            "status": "not_run",
+            "reasons": [
+              "not enabled"
+            ]
+          },
+          "wgs_sv": {
+            "status": "not_run",
+            "reasons": [
+              "not enabled"
+            ]
+          }
+        },
+        "steps": {
+          "snv.normalize": {
+            "status": "completed"
+          },
+          "snv.filter": {
+            "status": "completed"
+          },
+          "snv.candidates": {
+            "status": "completed"
+          }
+        },
+        "classification_status": "not_assessed"
+      },
+      "input_scope": "official small example or synthetic; not clinical benchmark"
+    },
+    "bam_workflow": {
+      "report": "runs/official-bam-calling-final/report.html",
+      "status": {
+        "modules": {
+          "small_variant_calling": {
+            "status": "completed",
+            "reasons": []
+          },
+          "snv": {
+            "status": "completed",
+            "reasons": []
+          },
+          "roh": {
+            "status": "not_run",
+            "reasons": [
+              "not enabled"
+            ]
+          },
+          "wes_cnv": {
+            "status": "not_run",
+            "reasons": [
+              "not enabled"
+            ]
+          },
+          "wgs_sv": {
+            "status": "not_run",
+            "reasons": [
+              "not enabled"
+            ]
+          }
+        },
+        "steps": {
+          "sr.alignment_qc": {
+            "status": "completed"
+          },
+          "sr.intervals": {
+            "status": "completed"
+          },
+          "sr.coverage": {
+            "status": "completed"
+          },
+          "sr.hc2": {
+            "status": "completed"
+          },
+          "sr.gvcf": {
+            "status": "completed"
+          },
+          "joint.combine": {
+            "status": "completed"
+          },
+          "joint.genotype": {
+            "status": "completed"
+          },
+          "snv.normalize": {
+            "status": "completed"
+          },
+          "snv.filter": {
+            "status": "completed"
+          },
+          "snv.candidates": {
+            "status": "completed"
+          }
+        },
+        "classification_status": "not_assessed"
+      },
+      "input_scope": "official small example or synthetic; not clinical benchmark"
+    },
+    "delly_workflow": {
+      "report": "runs/official-delly-final/report.html",
+      "status": {
+        "modules": {
+          "small_variant_calling": {
+            "status": "not_run",
+            "reasons": [
+              "starting from supplied VCF"
+            ]
+          },
+          "alignment_qc": {
+            "status": "completed",
+            "reasons": []
+          },
+          "snv": {
+            "status": "completed",
+            "reasons": []
+          },
+          "roh": {
+            "status": "not_run",
+            "reasons": [
+              "not enabled"
+            ]
+          },
+          "wes_cnv": {
+            "status": "not_run",
+            "reasons": [
+              "not enabled"
+            ]
+          },
+          "wgs_sv": {
+            "status": "completed",
+            "reasons": []
+          }
+        },
+        "steps": {
+          "sr.external_alignment_qc": {
+            "status": "completed"
+          },
+          "snv.normalize": {
+            "status": "completed"
+          },
+          "snv.filter": {
+            "status": "completed"
+          },
+          "snv.candidates": {
+            "status": "completed"
+          },
+          "sr.delly.sv": {
+            "status": "completed"
+          },
+          "delly.sv.sites": {
+            "status": "completed"
+          },
+          "sr.delly.sv.genotype": {
+            "status": "completed"
+          },
+          "delly.sv.family": {
+            "status": "completed"
+          },
+          "sr.delly.cnv": {
+            "status": "completed"
+          },
+          "delly.cnv.sites": {
+            "status": "completed"
+          },
+          "sr.delly.cnv.genotype": {
+            "status": "completed"
+          },
+          "delly.cnv.family": {
+            "status": "completed"
+          }
+        },
+        "classification_status": "not_assessed"
+      },
+      "input_scope": "official small example or synthetic; not clinical benchmark"
+    },
+    "roh_workflow": {
+      "report": "runs/synthetic-roh-final/report.html",
+      "status": {
+        "modules": {
+          "small_variant_calling": {
+            "status": "not_run",
+            "reasons": [
+              "starting from supplied VCF"
+            ]
+          },
+          "snv": {
+            "status": "completed",
+            "reasons": []
+          },
+          "roh": {
+            "status": "completed",
+            "reasons": []
+          },
+          "wes_cnv": {
+            "status": "not_run",
+            "reasons": [
+              "not enabled"
+            ]
+          },
+          "wgs_sv": {
+            "status": "not_run",
+            "reasons": [
+              "not enabled"
+            ]
+          }
+        },
+        "steps": {
+          "snv.normalize": {
+            "status": "completed"
+          },
+          "snv.filter": {
+            "status": "completed"
+          },
+          "snv.candidates": {
+            "status": "completed"
+          },
+          "roh.markers": {
+            "status": "completed"
+          },
+          "roh.call": {
+            "status": "completed"
+          }
+        },
+        "classification_status": "not_assessed"
+      },
+      "input_scope": "official small example or synthetic; not clinical benchmark"
+    },
+    "rtg_adapter": {
+      "truth": "synthetic, NOT GIAB",
+      "TP": 1,
+      "FP": 0,
+      "FN": 1,
+      "status": "expected_metrics_observed"
+    },
+    "dbnsfp54_installation": {
+      "status": "verified",
+      "records": 91571221,
+      "query_tests": 50,
+      "report": "/Volumes/T9/genomics/refs/annot/dbNSFP/5.4a/installation.json",
+      "vendor_checksum": "not supplied"
+    },
+    "dbnsfp_batch_integration": {
+      "status": "passed",
+      "clinical_validation": false,
+      "trio_input_records": 6,
+      "exact_allele_comparisons_against_direct_tabix": 7,
+      "genotypes_and_alt_order_preserved": true,
+      "trio_counts": {
+        "absent_from_dbnsfp": 1,
+        "matched_rows": 6,
+        "frequency_unavailable": 6,
+        "input_records": 6,
+        "matched": 6,
+        "not_supported": 1,
+        "frequency_observed": 2
+      },
+      "mitochondrial_alias_and_consequence_tests": [
+        {
+          "variant": "chrM:8527:A:C",
+          "rows": 2,
+          "aa_changes": [
+            [
+              "K",
+              "N"
+            ],
+            [
+              "M",
+              "L"
+            ]
+          ]
+        },
+        {
+          "variant": "MT:8528:T:A",
+          "rows": 2,
+          "aa_changes": [
+            [
+              "M",
+              "K"
+            ],
+            [
+              "W",
+              "R"
+            ]
+          ]
+        }
+      ],
+      "report": "/Users/peter/Library/CloudStorage/Dropbox/工作文件筐/codex项目文件夹/genome-analysis-pipeline/validation/dbnsfp-integration/runs/dbnsfp54-real-trio-v2/report.html",
+      "scope": "real GRCh38 sites and real dbNSFP; synthetic genotypes, not a clinical case or WGS performance benchmark"
+    }
+  },
+  "outstanding": [
+    "WES gCNV runtime and matched model",
+    "GIAB real callset benchmark",
+    "validated CNV/SV clinical cases",
+    "ROH/UPD clinical truth and parent-of-origin",
+    "FASTQ whole genome performance",
+    "clinical evidence grading and final report acceptance"
+  ],
+  "dbnsfp_updated_at": "2026-10-08",
+  "dbnsfp_integration_updated_at": "2026-10-08"
+}

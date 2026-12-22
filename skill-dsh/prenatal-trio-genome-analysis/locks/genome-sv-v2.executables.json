@@ -1,0 +1,12 @@
+{
+  "bcftools": {
+    "path": "/Users/peter/miniforge3/envs/genome-sv-v2/bin/bcftools",
+    "realpath": "/Users/peter/miniforge3/envs/genome-sv-v2/bin/bcftools",
+    "sha256": "5725653c9def2b70b0a329324becd6f15ba94ebd2a12866b48f2f1bdc141c51d"
+  },
+  "delly": {
+    "path": "/Users/peter/miniforge3/envs/genome-sv-v2/bin/delly",
+    "realpath": "/Users/peter/miniforge3/envs/genome-sv-v2/bin/delly",
+    "sha256": "13168373469ad920604b5ee13c7403b3fbd423ce6f0cec372aca39a20f6413d5"
+  }
+}

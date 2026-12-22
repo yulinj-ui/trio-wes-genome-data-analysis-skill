@@ -1,0 +1,60 @@
+test_bad_capture (test_core.Core.test_bad_capture) ... ok
+test_bad_tbi (test_core.Core.test_bad_tbi) ... ok
+test_benchmark (test_core.Core.test_benchmark) ... ok
+test_cohort_af_not_population (test_core.Core.test_cohort_af_not_population) ... ok
+test_cycle (test_core.Core.test_cycle) ... ok
+test_disabled (test_core.Core.test_disabled) ... ok
+test_duplicate (test_core.Core.test_duplicate) ... ok
+test_frequency_states (test_core.Core.test_frequency_states) ... ok
+test_intervals (test_core.Core.test_intervals) ... ok
+test_male_x_het (test_core.Core.test_male_x_het) ... ok
+test_mask (test_core.Core.test_mask) ... ok
+test_missing_af_not_classified (test_core.Core.test_missing_af_not_classified) ... ok
+test_multiallelic_identity_phase (test_core.Core.test_multiallelic_identity_phase) ... ok
+test_order_invariant (test_core.Core.test_order_invariant) ... ok
+test_parent_low_quality (test_core.Core.test_parent_low_quality) ... ok
+test_parentage (test_core.Core.test_parentage) ... ok
+test_report_unavailable (test_core.Core.test_report_unavailable) ... ok
+test_resume_tamper (test_core.Core.test_resume_tamper) ... ok
+test_roh_bed (test_core.Core.test_roh_bed) ... ok
+test_runner_failure (test_core.Core.test_runner_failure) ... ok
+test_scalar_multiallelic_af (test_core.Core.test_scalar_multiallelic_af) ... ok
+test_snp_indel_filters (test_core.Core.test_snp_indel_filters) ... ok
+test_transcripts (test_core.Core.test_transcripts) ... ok
+test_wrong_sample (test_core.Core.test_wrong_sample) ... ok
+test_candidate_filter_uses_correct_alt_and_retains_predictions (test_dbnsfp.DbnsfpTests.test_candidate_filter_uses_correct_alt_and_retains_predictions) ... ok
+test_conflicting_and_flagged_frequencies_retained_unknown (test_dbnsfp.DbnsfpTests.test_conflicting_and_flagged_frequencies_retained_unknown) ... ok
+test_disabled_resource_not_silently_skipped (test_dbnsfp.DbnsfpTests.test_disabled_resource_not_silently_skipped) ... ok
+test_empty_vcf (test_dbnsfp.DbnsfpTests.test_empty_vcf) ... ok
+test_exact_multiallelic_and_lossless_rows (test_dbnsfp.DbnsfpTests.test_exact_multiallelic_and_lossless_rows) ... ok
+test_explicit_external_frequency_preserved (test_dbnsfp.DbnsfpTests.test_explicit_external_frequency_preserved) ... ok
+test_explicit_opt_out (test_dbnsfp.DbnsfpTests.test_explicit_opt_out) ... ok
+test_indel_at_same_position_is_not_absent_snv (test_dbnsfp.DbnsfpTests.test_indel_at_same_position_is_not_absent_snv) ... ok
+test_missing_and_inconsistent_frequency (test_dbnsfp.DbnsfpTests.test_missing_and_inconsistent_frequency) ... ok
+test_missing_requested_resource_blocks_candidates (test_dbnsfp.DbnsfpTests.test_missing_requested_resource_blocks_candidates) ... ok
+test_missing_zero_and_indel_differ (test_dbnsfp.DbnsfpTests.test_missing_zero_and_indel_differ) ... ok
+test_query_warning_removes_partial_outputs (test_dbnsfp.DbnsfpTests.test_query_warning_removes_partial_outputs) ... ok
+test_sha_mismatch_blocks_candidates (test_dbnsfp.DbnsfpTests.test_sha_mismatch_blocks_candidates) ... ok
+test_trio_complete_dag_and_handoff (test_dbnsfp.DbnsfpTests.test_trio_complete_dag_and_handoff) ... ok
+test_truncated_database_rejected (test_dbnsfp.DbnsfpTests.test_truncated_database_rejected) ... ok
+test_wrong_ref_never_matches (test_dbnsfp.DbnsfpTests.test_wrong_ref_never_matches) ... ok
+test_zero_exit_warning_is_failure (test_dbnsfp.DbnsfpTests.test_zero_exit_warning_is_failure) ... ok
+test_complete_partial_416_still_verifies_digest (test_download.DownloadTests.test_complete_partial_416_still_verifies_digest) ... ok
+test_different_digest_cannot_reuse_partial (test_download.DownloadTests.test_different_digest_cannot_reuse_partial) ... ok
+test_digest_mismatch_is_not_success (test_download.DownloadTests.test_digest_mismatch_is_not_success) ... ok
+test_expired_link_preserves_partial (test_download.DownloadTests.test_expired_link_preserves_partial) ... ok
+test_ignored_range_restarts (test_download.DownloadTests.test_ignored_range_restarts) ... ok
+test_range_resume (test_download.DownloadTests.test_range_resume) ... ok
+test_short_body_retries_from_saved_bytes (test_download.DownloadTests.test_short_body_retries_from_saved_bytes) ... Transfer interrupted; retry 1/1
+ok
+test_wrong_range_does_not_append (test_download.DownloadTests.test_wrong_range_does_not_append) ... ok
+test_input_output_overlap_rejected (test_workflow.WorkflowTests.test_input_output_overlap_rejected) ... ok
+test_missing_dependencies_generates_plan (test_workflow.WorkflowTests.test_missing_dependencies_generates_plan) ... ok
+test_no_cnv_false_negative (test_workflow.WorkflowTests.test_no_cnv_false_negative) ... ok
+test_snv_cnv_unknown_phase (test_workflow.WorkflowTests.test_snv_cnv_unknown_phase) ... ok
+test_wes_roh_not_assumed_validated (test_workflow.WorkflowTests.test_wes_roh_not_assumed_validated) ... ok
+
+----------------------------------------------------------------------
+Ran 54 tests in 1.037s
+
+OK

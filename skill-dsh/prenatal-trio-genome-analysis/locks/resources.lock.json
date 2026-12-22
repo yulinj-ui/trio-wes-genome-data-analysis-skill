@@ -1,0 +1,126 @@
+{
+  "resources": [
+    {
+      "id": "reference",
+      "path": "/Volumes/T9/genomics/refs/GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna",
+      "build": "GRCh38",
+      "version": "GRCh38 no-alt",
+      "enabled": true,
+      "expected_bytes": 3144230986,
+      "sha256": "9cce8b926416dd96b152deea85188495b75f7ac8d634cc723a017067be8702b7",
+      "validation": "structural and sampled only",
+      "hash_meaning": "local content fingerprint; not vendor checksum validation"
+    },
+    {
+      "id": "clinvar",
+      "path": "/Volumes/T9/genomics/refs/annot/clinvar_GRCh38.vcf.gz",
+      "build": "GRCh38",
+      "version": "2026-07-15",
+      "enabled": true,
+      "expected_bytes": 192302201,
+      "sha256": "bbe953b6f6b718427e52bf081f628cf48811cd7859b9e266d40e98d0aa59bde2",
+      "validation": "structural and sampled only",
+      "index": "/Volumes/T9/genomics/refs/annot/clinvar_GRCh38.vcf.gz.tbi",
+      "index_sha256": "324888174308e51241fe3eeba775728afc647f0a6cdbde5d4c42e7b53e7309e3",
+      "hash_meaning": "local content fingerprint; not vendor checksum validation"
+    },
+    {
+      "id": "gnomad_r3_gnotate",
+      "path": "/Volumes/T9/genomics/refs/GRCh38/gnomad.hg38.genomes.v3.fix.zip",
+      "build": "GRCh38",
+      "version": "r3.0",
+      "enabled": true,
+      "expected_bytes": 4082519926,
+      "sha256": "866ba6015cb2dffaebbd4e1e971bf7223723a2149f1736c8682a14cce92f421c",
+      "validation": "structural and sampled only",
+      "hash_meaning": "local content fingerprint; not vendor checksum validation"
+    },
+    {
+      "id": "dbnsfp53",
+      "path": "/Volumes/T9/genomics/refs/annot/dbNSFP5.3.1a_grch38.gz",
+      "build": "GRCh38",
+      "version": "5.3.1a",
+      "enabled": false,
+      "expected_bytes": 10810949632,
+      "sha256": null,
+      "validation": "structural and sampled only",
+      "index": "/Volumes/T9/genomics/refs/annot/dbNSFP5.3.1a_grch38.gz.tbi",
+      "reason": "TBI points beyond EOF; truncated data; replacement required. Never interpret absence."
+    },
+    {
+      "id": "dbnsfp47",
+      "path": "/Volumes/T9/genomics/refs/dbsnfp/hg38_dbnsfp47a.txt",
+      "build": "GRCh38",
+      "version": "4.7a",
+      "enabled": true,
+      "expected_bytes": 87930892165,
+      "sha256": "03e2bae8fbe35e5cfe4a179bd0d54cca29f0e04a06b972d698587ccc75c9ef28",
+      "validation": "structural and sampled only",
+      "hash_meaning": "local content fingerprint; not vendor checksum validation"
+    },
+    {
+      "id": "spliceai_snv",
+      "path": "/Volumes/T9/genomics/refs/GRCh38/spliceai_scores.masked.snv.hg38.vcf.gz",
+      "build": "GRCh38",
+      "version": "fileDate 20251015 MANE1.4",
+      "enabled": true,
+      "expected_bytes": 28011717963,
+      "sha256": "1d9348fba5382c40423cc3f4c55ca8c8226a2618f8a66bdd64a638a3d5292add",
+      "validation": "structural and sampled only",
+      "index": "/Volumes/T9/genomics/refs/GRCh38/spliceai_scores.masked.snv.hg38.vcf.gz.tbi",
+      "index_sha256": "370fbeef0cbd860fc077789e3830bb52e09484aaeb7420ce5bbff3aa904b3e49",
+      "hash_meaning": "local content fingerprint; not vendor checksum validation"
+    },
+    {
+      "id": "snpeff_predictor",
+      "path": "/Volumes/T9/genomics/refs/annot/snpeff_data/GRCh38.p14/snpEffectPredictor.bin",
+      "build": "GRCh38",
+      "version": "GRCh38.p14",
+      "enabled": true,
+      "expected_bytes": 167171344,
+      "sha256": "43db6ec1ed69c7bd3b4358fbe69f2bae5fb392673ba5e056da743229b08ed632",
+      "validation": "structural and sampled only",
+      "hash_meaning": "local content fingerprint; not vendor checksum validation"
+    },
+    {
+      "id": "clingen_dosage",
+      "path": "/Volumes/T9/genomics/refs/clingen_dosage.tsv",
+      "build": "GRCh38",
+      "version": "2026-08-24",
+      "enabled": true,
+      "expected_bytes": 247093,
+      "sha256": "507b4c40782c7973bb8f12dfc70e760b89c9a9c41f9d702c99a0d8fe7f4298c1",
+      "validation": "structural and sampled only",
+      "hash_meaning": "local content fingerprint; not vendor checksum validation"
+    },
+    {
+      "id": "clingen_validity",
+      "path": "/Volumes/T9/genomics/refs/clingen_gene_validity.csv",
+      "build": "GRCh38",
+      "version": "2026-08-24",
+      "enabled": true,
+      "expected_bytes": 1118138,
+      "sha256": "a2ca9229f73151b19b81fc9325404020e4b6c70c468588053223f06fee5fd135",
+      "validation": "structural and sampled only",
+      "hash_meaning": "local content fingerprint; not vendor checksum validation"
+    },
+    {
+      "id": "dbnsfp54",
+      "path": "/Volumes/T9/genomics/refs/annot/dbNSFP/5.4a/dbNSFP5.4a_grch38.gz",
+      "build": "GRCh38",
+      "version": "5.4a",
+      "enabled": true,
+      "expected_bytes": 57202197810,
+      "sha256": "422e8403cf1e1596cff050d0dfceec684bd7f5e8298f090308d81cf76ec18fdc",
+      "index": "/Volumes/T9/genomics/refs/annot/dbNSFP/5.4a/dbNSFP5.4a_grch38.gz.tbi",
+      "index_sha256": "15a1a8268e7f10cad05558457e4704c869e7365abdfdf3963811977eb1106253",
+      "validation": "all ZIP members CRC verified; all source gzip CRC verified during conversion; tabix full scan and 50 exact-row query checks; 91,571,221 rows; 88,997,148 distinct SNVs",
+      "hash_meaning": "local content fingerprint; vendor checksum not supplied",
+      "provenance": "/Volumes/T9/genomics/refs/annot/dbNSFP/5.4a/installation.json",
+      "columns": 508,
+      "rows": 91571221,
+      "distinct_snvs": 88997148,
+      "scope": "non-synonymous and splice-site SNVs; not all genome variants or Indels"
+    }
+  ]
+}

@@ -13,7 +13,7 @@ conda 环境的机器上运行，也不依赖 `/Volumes/T9`。
 python3 -m unittest discover -s pipeline/tests -v
 ```
 
-当前 **31 项** = 模式/清单 15 + CNV 门控 6 + WES 覆盖提示 5 + WGS Delly 5。
+当前 **34 项** = 模式/清单 15 + CNV 门控 6 + WES 覆盖提示 5 + WGS Delly 5 + 技能同步检查 3。
 
 模式/清单部分（15 项）覆盖的合同：
 
@@ -85,3 +85,15 @@ manifest 的字段逻辑已由 WES 模式的三种家系夹具覆盖。
 
 这些仅是工具契约和命令组装测试：没有真实 WGS CRAM，也没有实际跑 Delly。真实
 检测灵敏度、特异度、性能仍需真正 WGS 数据。X/Y CNV 默认跳过。
+
+## 双技能入口与同步检查（3 项）
+
+`test_skill_sync.py` 调用 `scripts/check_skill_sync.py`，验证：
+
+- 仓库的 `skill/`（Antigravity 入口）与 `skill-dsh/`（DSH overlay）都通过名称/
+  版本/共享 reference/共享脚本/核心临床 CNV 状态词检查；
+- `--installed` 能把 DSH overlay 与本机安装逐文件 SHA-256 对比，并能发现一方被改；
+- DSH 专用术语（如 `DSH`、`genomeflow`）误入 Antigravity 入口时会失败。
+
+同步检查不会自动覆盖安装副本；发现差异由维护者审查后手工同步。覆盖层说明见
+仓库根 `skill-dsh/README.md`。

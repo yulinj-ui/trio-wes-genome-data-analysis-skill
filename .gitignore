@@ -15,6 +15,8 @@ pipeline/scripts/panel_pheno_*.txt
 *.crai
 *.vcf
 *.vcf.gz
+!skill-dsh/prenatal-trio-genome-analysis/examples/synthetic.vcf
+!skill-dsh/prenatal-trio-genome-analysis/examples/dbnsfp-trio.vcf
 *.tbi
 *.g.vcf.gz
 work/

@@ -1,0 +1,116 @@
+{
+  "resources": [
+    {
+      "id": "reference",
+      "path": "/Volumes/T9/genomics/refs/GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna",
+      "build": "GRCh38",
+      "version": "GRCh38 no-alt",
+      "enabled": true,
+      "expected_bytes": 3144230986,
+      "sha256": null,
+      "validation": "structural and sampled only"
+    },
+    {
+      "id": "clinvar",
+      "path": "/Volumes/T9/genomics/refs/annot/clinvar_GRCh38.vcf.gz",
+      "build": "GRCh38",
+      "version": "2026-07-15",
+      "enabled": true,
+      "expected_bytes": 192302201,
+      "sha256": null,
+      "validation": "structural and sampled only",
+      "index": "/Volumes/T9/genomics/refs/annot/clinvar_GRCh38.vcf.gz.tbi"
+    },
+    {
+      "id": "gnomad_r3_gnotate",
+      "path": "/Volumes/T9/genomics/refs/GRCh38/gnomad.hg38.genomes.v3.fix.zip",
+      "build": "GRCh38",
+      "version": "r3.0",
+      "enabled": true,
+      "expected_bytes": 4082519926,
+      "sha256": null,
+      "validation": "structural and sampled only"
+    },
+    {
+      "id": "dbnsfp53",
+      "path": "/Volumes/T9/genomics/refs/annot/dbNSFP5.3.1a_grch38.gz",
+      "build": "GRCh38",
+      "version": "5.3.1a",
+      "enabled": false,
+      "expected_bytes": 10810949632,
+      "sha256": null,
+      "validation": "structural and sampled only",
+      "index": "/Volumes/T9/genomics/refs/annot/dbNSFP5.3.1a_grch38.gz.tbi",
+      "reason": "TBI points beyond EOF; truncated data; replacement required. Never interpret absence."
+    },
+    {
+      "id": "dbnsfp47",
+      "path": "/Volumes/T9/genomics/refs/dbsnfp/hg38_dbnsfp47a.txt",
+      "build": "GRCh38",
+      "version": "4.7a",
+      "enabled": true,
+      "expected_bytes": 87930892165,
+      "sha256": null,
+      "validation": "structural and sampled only"
+    },
+    {
+      "id": "spliceai_snv",
+      "path": "/Volumes/T9/genomics/refs/GRCh38/spliceai_scores.masked.snv.hg38.vcf.gz",
+      "build": "GRCh38",
+      "version": "fileDate 20251015 MANE1.4",
+      "enabled": true,
+      "expected_bytes": 28011717963,
+      "sha256": null,
+      "validation": "structural and sampled only",
+      "index": "/Volumes/T9/genomics/refs/GRCh38/spliceai_scores.masked.snv.hg38.vcf.gz.tbi"
+    },
+    {
+      "id": "snpeff_predictor",
+      "path": "/Volumes/T9/genomics/refs/annot/snpeff_data/GRCh38.p14/snpEffectPredictor.bin",
+      "build": "GRCh38",
+      "version": "GRCh38.p14",
+      "enabled": true,
+      "expected_bytes": 167171344,
+      "sha256": null,
+      "validation": "structural and sampled only"
+    },
+    {
+      "id": "clingen_dosage",
+      "path": "/Volumes/T9/genomics/refs/clingen_dosage.tsv",
+      "build": "GRCh38",
+      "version": "2026-08-24",
+      "enabled": true,
+      "expected_bytes": 247093,
+      "sha256": null,
+      "validation": "structural and sampled only"
+    },
+    {
+      "id": "clingen_validity",
+      "path": "/Volumes/T9/genomics/refs/clingen_gene_validity.csv",
+      "build": "GRCh38",
+      "version": "2026-08-24",
+      "enabled": true,
+      "expected_bytes": 1118138,
+      "sha256": null,
+      "validation": "structural and sampled only"
+    },
+    {
+      "id": "dbnsfp54",
+      "path": "/Volumes/T9/genomics/refs/annot/dbNSFP/5.4a/dbNSFP5.4a_grch38.gz",
+      "build": "GRCh38",
+      "version": "5.4a",
+      "enabled": true,
+      "expected_bytes": 57202197810,
+      "sha256": "422e8403cf1e1596cff050d0dfceec684bd7f5e8298f090308d81cf76ec18fdc",
+      "index": "/Volumes/T9/genomics/refs/annot/dbNSFP/5.4a/dbNSFP5.4a_grch38.gz.tbi",
+      "index_sha256": "15a1a8268e7f10cad05558457e4704c869e7365abdfdf3963811977eb1106253",
+      "validation": "all ZIP members CRC verified; all source gzip CRC verified during conversion; tabix full scan and 50 exact-row query checks; 91,571,221 rows; 88,997,148 distinct SNVs",
+      "hash_meaning": "local content fingerprint; vendor checksum not supplied",
+      "provenance": "/Volumes/T9/genomics/refs/annot/dbNSFP/5.4a/installation.json",
+      "columns": 508,
+      "rows": 91571221,
+      "distinct_snvs": 88997148,
+      "scope": "non-synonymous and splice-site SNVs; not all genome variants or Indels"
+    }
+  ]
+}

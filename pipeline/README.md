@@ -90,7 +90,7 @@ python3 -m unittest discover -s pipeline/tests -v
 ```
 
 回归夹具全部在临时目录合成（不读真实病例，不依赖 conda 或实际 bcftools）。模式/清单
-15 项 + CNV 门控 6 项 + WES 覆盖提示 5 项 + WGS Delly 5 项 = **31 项**；模式部分覆盖三模式 WES 正例、WGS 下 Trio/Quad/Singleton 的 3,100,000 行量级正例、
+15 项 + CNV 门控 6 项 + WES 覆盖提示 5 项 + WGS Delly 5 项 + 技能同步检查 3 项 = **34 项**；模式部分覆盖三模式 WES 正例、WGS 下 Trio/Quad/Singleton 的 3,100,000 行量级正例、
 “标 WGS 但只有 WES 数量仍 FAIL”的阈值反例、Singleton 三样本/残留父母 ID 拒绝、
 Quad 错用旧 `trio.pairs.tsv`、Trio 配对不足、非法模式/VCF_PREFIX、manifest 字段与
 残留 Trio 产物隔离。WGS 大计数由测试桩流式生成而不写大文件；真实 WGS 的检测质量

@@ -1,10 +1,12 @@
 # 家系 Trio WES/WGS 基因组分析：技能 + 流水线 + 容器
 
-本仓库包含三部分：
+本仓库包含以下部分：
 
 | 目录 / 文件 | 内容 |
 |---|---|
 | `skill/prenatal-trio-genome-analysis/` | 编排层技能（**保留 Antigravity 入口**）：六阶段流程、两处强制核对关卡、Trio/Quad/Singleton/mtDNA 全模式手册、疑难深挖、CNV 证据门控/未确认候选边界、`gene-variant-pathogenicity` 并行评级交接规范 |
+| `skill-dsh/prenatal-trio-genome-analysis/` | **DSH 专属 overlay**：保留 DSH 工具名、五道硬门控、双交付物与 `genomeflow` 后端；与 `skill/` 互不覆盖 |
+| `scripts/check_skill_sync.py` | 两个入口的共享受理规则/引用检查 + 可选本机 DSH 安装逐文件一致性检查 |
 | `pipeline/scripts/` | 生信流水线脚本（00 环境 → 01 参考库 → 02 比对 → 03 call → 04 注释 → 05 遗传模型筛选 → 98 量级断言 → 99 溯源清单），含 quad / singleton / 线粒体分支，以及 CNV 证据门控、WES 外显子覆盖提示、WGS Delly 2.6 封装 |
 | `pipeline/docs/` | SOP：家系 WES 病例分析标准流程与踩坑记录 |
 | `pipeline/README.md` | 流水线详细说明：硬件门槛、运行顺序、双机分工 |
@@ -15,12 +17,14 @@
 > 病例配置请从 `pipeline/scripts/config.example.sh` 复制为 `config.sh` 后修改，`config.sh` 已被忽略。
 
 > **跨 agent 使用约定**：`skill/` 是 Antigravity 入口（使用 `read_file`/`ask_question`/
-> `run_command` 等 Antigravity 工具名）；`pipeline/` 是 Antigravity、DSH、Claude
-> 都可直接调用的纯 bash/Python 共享层。另一个宿主的技能适配应作为独立
-> **overlay** 维护，不覆盖本目录的 Antigravity 入口。`pipeline/tests/` 为共享
-> 回归夹具，任何宿主改脚本后都应运行：
+> `run_command` 等 Antigravity 工具名）；`skill-dsh/` 是 DSH overlay，不要把
+> DSH 专用文件覆盖到 `skill/`。`pipeline/` 是 Antigravity、DSH、Claude 都可直接
+> 调用的纯 bash/Python 共享层；修改共享脚本后两边共用最新版本。可用以下命令检查
+> 版本/共享引用/AGY 入口是否混入 DSH 专用术语，以及本机安装是否与仓库一致：
 >
 > ```bash
+> python3 scripts/check_skill_sync.py
+> python3 scripts/check_skill_sync.py --installed /path/to/workspace/.dsh/skills/prenatal-trio-genome-analysis
 > python3 -m unittest discover -s pipeline/tests -v
 > ```
 
@@ -105,4 +109,6 @@ REFS=/data/genomics/refs DATA=/data/seqdata/CASE0001/raw OUT=/data/genomics CASE
 - **AlphaGenome**：移出临床路径。官方免费 API 限非商业/理论研究、不得用于临床决策；
   不在报告证据链/PP3/BP4 中，剪接验证优先 RNA-seq/minigene。
 - **收口修复**：`98`/`99` 已支持 Trio/Quad/Singleton，含 WES/WGS 量级测试。
-- **测试**：`pipeline/tests/` 共 31 项合成契约测试，不读取真实病例。
+- **DSH overlay / 同步检查**：`skill-dsh/` 与 [skill-dsh/README.md](skill-dsh/README.md)；
+  `scripts/check_skill_sync.py` 防止两边入口或本机安装发生静默漂移。
+- **测试**：`pipeline/tests/` 共 34 项测试（含 3 项同步检查），不读取真实病例。

@@ -82,7 +82,7 @@ bash 00b_detect_datatype.sh   # 抽样判 WES/WGS；将结果回填 ASSAY/CAPTUR
   `not_applicable_singleton_no_parental_control`，不读取残留 `trio.*` 或 MCC 文件。
   Singleton 仍应跑完 `98` 和 `99`，仍不得赋 PS2/PM6、不得声称亲缘或 MCC 已验证。
 - 同时修正 Quad 的收口：`98` 读取 `qc/somalier_quad/quad.pairs.tsv`（不得误用旧的
-  trio pairs），`99` 写入 sibling 映射和 `sibling_FREEMIX`。全量回归测试（31 项：模式/清单 15、CNV 门控 6、WES 提示 5、WGS Delly 5）：
+  trio pairs），`99` 写入 sibling 映射和 `sibling_FREEMIX`。全量回归测试（34 项：模式/清单 15、CNV 门控 6、WES 提示 5、WGS Delly 5、技能同步 3）：
 
   ```bash
   cd "$(dirname "$TRIO_PIPELINE_DIR")"   # TRIO_PIPELINE_DIR=.../pipeline

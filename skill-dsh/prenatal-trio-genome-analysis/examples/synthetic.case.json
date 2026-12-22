@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "case_id": "synthetic-singleton-final",
+  "build": "GRCh38",
+  "assay": "WGS",
+  "family_mode": "singleton",
+  "samples": [
+    {
+      "id": "child",
+      "sex": "XX"
+    }
+  ],
+  "probands": [
+    "child"
+  ],
+  "reference": "tiny.fa",
+  "vcf": "synthetic.vcf",
+  "output": "../runs",
+  "tools": {
+    "bcftools": "/Users/peter/miniforge3/envs/trio/bin/bcftools",
+    "samtools": "/Users/peter/miniforge3/envs/trio/bin/samtools",
+    "gatk": "/Users/peter/miniforge3/envs/trio/bin/gatk",
+    "snpEff": "/Users/peter/miniforge3/envs/trio/bin/snpEff",
+    "SnpSift": "/Users/peter/miniforge3/envs/trio/bin/SnpSift",
+    "slivar": "/Users/peter/miniforge3/envs/trio/bin/slivar",
+    "mosdepth": "/Users/peter/miniforge3/envs/trio/bin/mosdepth",
+    "fastp": "/Users/peter/miniforge3/envs/trio/bin/fastp",
+    "bwa-mem2": "/Users/peter/miniforge3/envs/trio/bin/bwa-mem2"
+  },
+  "frequency": {
+    "field": "AF",
+    "number": "A",
+    "status": "observed",
+    "database": "synthetic",
+    "version": "test-only"
+  },
+  "annotation": {},
+  "roh": {
+    "enabled": false
+  },
+  "wes_cnv": {
+    "enabled": false
+  },
+  "wgs_sv": {
+    "enabled": false
+  },
+  "qc": {
+    "parentage_verified": false
+  },
+  "environment": {
+    "PATH": "/Users/peter/miniforge3/envs/java/lib/jvm/bin:/Users/peter/miniforge3/envs/trio/bin:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/peter/.local/bin:/Library/Frameworks/Python.framework/Versions/3.13/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Users/peter/.codex/tmp/arg0/codex-arg0MFNMHn:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/peter/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override:/Users/peter/.local/bin:/Library/Frameworks/Python.framework/Versions/3.13/bin:/Users/peter/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/fallback:/Applications/ChatGPT.app/Contents/Resources:/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS"
+  }
+}

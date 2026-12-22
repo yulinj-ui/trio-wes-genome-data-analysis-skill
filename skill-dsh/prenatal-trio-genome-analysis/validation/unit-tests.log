@@ -1,0 +1,34 @@
+test_bad_capture (test_core.Core.test_bad_capture) ... ok
+test_bad_tbi (test_core.Core.test_bad_tbi) ... ok
+test_benchmark (test_core.Core.test_benchmark) ... ok
+test_cohort_af_not_population (test_core.Core.test_cohort_af_not_population) ... ok
+test_cycle (test_core.Core.test_cycle) ... ok
+test_disabled (test_core.Core.test_disabled) ... ok
+test_duplicate (test_core.Core.test_duplicate) ... ok
+test_frequency_states (test_core.Core.test_frequency_states) ... ok
+test_intervals (test_core.Core.test_intervals) ... ok
+test_male_x_het (test_core.Core.test_male_x_het) ... ok
+test_mask (test_core.Core.test_mask) ... ok
+test_missing_af_not_classified (test_core.Core.test_missing_af_not_classified) ... ok
+test_multiallelic_identity_phase (test_core.Core.test_multiallelic_identity_phase) ... ok
+test_order_invariant (test_core.Core.test_order_invariant) ... ok
+test_parent_low_quality (test_core.Core.test_parent_low_quality) ... ok
+test_parentage (test_core.Core.test_parentage) ... ok
+test_report_unavailable (test_core.Core.test_report_unavailable) ... ok
+test_resume_tamper (test_core.Core.test_resume_tamper) ... ok
+test_roh_bed (test_core.Core.test_roh_bed) ... ok
+test_runner_failure (test_core.Core.test_runner_failure) ... ok
+test_scalar_multiallelic_af (test_core.Core.test_scalar_multiallelic_af) ... ok
+test_snp_indel_filters (test_core.Core.test_snp_indel_filters) ... ok
+test_transcripts (test_core.Core.test_transcripts) ... ok
+test_wrong_sample (test_core.Core.test_wrong_sample) ... ok
+test_input_output_overlap_rejected (test_workflow.WorkflowTests.test_input_output_overlap_rejected) ... ok
+test_missing_dependencies_generates_plan (test_workflow.WorkflowTests.test_missing_dependencies_generates_plan) ... ok
+test_no_cnv_false_negative (test_workflow.WorkflowTests.test_no_cnv_false_negative) ... ok
+test_snv_cnv_unknown_phase (test_workflow.WorkflowTests.test_snv_cnv_unknown_phase) ... ok
+test_wes_roh_not_assumed_validated (test_workflow.WorkflowTests.test_wes_roh_not_assumed_validated) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.184s
+
+OK

@@ -1,0 +1,6 @@
+{
+  "pipeline_dir": "/Users/peter/Library/CloudStorage/Dropbox/工作文件筐/claude code working zone/高弘trio-pipeline",
+  "conda_root": "/Users/peter/miniforge3",
+  "refdir": "/Volumes/T9/genomics/refs",
+  "rating_skill": "/Users/peter/.codex/skills/gene-variant-pathogenicity"
+}

@@ -1,0 +1,16 @@
+##fileformat=VCFv4.2
+##contig=<ID=chr1,length=1000>
+##INFO=<ID=ANN,Number=.,Type=String,Description="SnpEff annotation">
+##INFO=<ID=AF,Number=A,Type=Float,Description="Synthetic test frequency">
+##INFO=<ID=QD,Number=1,Type=Float,Description="QD">
+##INFO=<ID=FS,Number=1,Type=Float,Description="FS">
+##INFO=<ID=SOR,Number=1,Type=Float,Description="SOR">
+##INFO=<ID=MQ,Number=1,Type=Float,Description="MQ">
+##INFO=<ID=MQRankSum,Number=1,Type=Float,Description="MQRankSum">
+##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description="ReadPosRankSum">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Depth">
+##FORMAT=<ID=GQ,Number=1,Type=Integer,Description="Genotype quality">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	child
+chr1	100	.	A	G	100	PASS	ANN=G|missense_variant|MODERATE|SYNTHETIC|g1|transcript|NM_TEST.1|protein_coding|1/1|c.1A>G|p.X1Y;AF=.;QD=10;FS=0;SOR=0;MQ=60;MQRankSum=0;ReadPosRankSum=0	GT:DP:GQ:AD	0/1:30:60:15,15

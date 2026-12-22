@@ -1,0 +1,67 @@
+{
+  "python": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/python",
+    "realpath": "/Users/peter/miniforge3/envs/trio/bin/python3.10",
+    "sha256": "ca8ff506b45db12336263a123dab811429e00ae73c48462ff27202d69e1661fa"
+  },
+  "samtools": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/samtools",
+    "realpath": "/Users/peter/miniforge3/envs/trio/bin/samtools",
+    "sha256": "c747a13536613994839ccb8698b0b0e1bc721c8b2e2b4c4a22be79ed8722f0d4"
+  },
+  "bcftools": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/bcftools",
+    "realpath": "/Users/peter/miniforge3/envs/trio/bin/bcftools",
+    "sha256": "c9bda78009ea1437d73156185ef8830c6180ccd13fa3c89c56e175be5f2ef9e1"
+  },
+  "gatk": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/gatk",
+    "realpath": "/Users/peter/miniforge3/envs/trio/share/gatk4-4.6.2.0-1/gatk",
+    "sha256": "91fa870b65312522f8c77f0f7adfb5a92b8da97d91c05302ce3535516036d1b8"
+  },
+  "snpEff": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/snpEff",
+    "realpath": "/Users/peter/miniforge3/envs/trio/share/snpeff-5.4.0c-0/snpEff",
+    "sha256": "65d36d0113682e69b60ebe5ce16b2c3949d305ffa48166cf42d1d68f7a84e3de"
+  },
+  "SnpSift": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/SnpSift",
+    "realpath": "/Users/peter/miniforge3/envs/trio/share/snpsift-5.4.0c-0/SnpSift",
+    "sha256": "f9e5d5b600be41d18a24bf34c52b33f5c82b167c15e52d4650377d243a761472"
+  },
+  "slivar": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/slivar",
+    "realpath": "/Users/peter/miniforge3/envs/trio/bin/slivar",
+    "sha256": "82a6cd5ab1ece2849db8718e44f4c0cd262efa85bce37f8c69cb8d2e041f5812"
+  },
+  "bwa-mem2": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/bwa-mem2",
+    "realpath": "/Users/peter/miniforge3/envs/trio/bin/bwa-mem2",
+    "sha256": "aa21d36ff4e74b23de9b52a57ac1a2f6bf452e09d20bd3c64edb69e9b84a5c97"
+  },
+  "fastp": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/fastp",
+    "realpath": "/Users/peter/miniforge3/envs/trio/bin/fastp",
+    "sha256": "26e9624c2758b340107d40ebbecbd14015eaf0e720461de99e46ded8575c17ca"
+  },
+  "mosdepth": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/mosdepth",
+    "realpath": "/Users/peter/miniforge3/envs/trio/bin/mosdepth",
+    "sha256": "9b9ace4f8c6ae044c92194d02356723154ab342fe9fb680b3d9e6cde654a2519"
+  },
+  "rtg": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/rtg",
+    "realpath": "/Users/peter/miniforge3/envs/trio/share/rtg-tools-3.13-0/rtg",
+    "sha256": "6b9a7bb7c0419b57f2aab1cbe3941ed4f3a18a36b2f41d271b9c43742bc31016"
+  },
+  "somalier": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/somalier",
+    "realpath": "/Users/peter/miniforge3/envs/trio/bin/somalier",
+    "sha256": "ad97b73c5f34a33a3dace0bc52417262642cef6dd2d64d16ed4720775c7b2ef6"
+  },
+  "verifybamid2": {
+    "path": "/Users/peter/miniforge3/envs/trio/bin/verifybamid2",
+    "realpath": "/Users/peter/miniforge3/envs/trio/share/verifybamid2-2.0.3-0/verifybamid2",
+    "sha256": "983cc77218deea3e47d3146139f63f7a25232a30d444c09a4fa7c211484db0c0"
+  }
+}

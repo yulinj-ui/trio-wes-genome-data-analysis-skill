@@ -1,0 +1,22 @@
+##fileformat=VCFv4.2
+##contig=<ID=chr1,length=248956422>
+##contig=<ID=chr2,length=242193529>
+##contig=<ID=chr3,length=198295559>
+##contig=<ID=chr22,length=50818468>
+##INFO=<ID=QD,Number=1,Type=Float,Description="Synthetic quality for adapter verification">
+##INFO=<ID=FS,Number=1,Type=Float,Description="Synthetic quality for adapter verification">
+##INFO=<ID=SOR,Number=1,Type=Float,Description="Synthetic quality for adapter verification">
+##INFO=<ID=MQ,Number=1,Type=Float,Description="Synthetic quality for adapter verification">
+##INFO=<ID=MQRankSum,Number=1,Type=Float,Description="Synthetic quality for adapter verification">
+##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description="Synthetic quality for adapter verification">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Synthetic GT">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Synthetic DP">
+##FORMAT=<ID=GQ,Number=1,Type=Integer,Description="Synthetic GQ">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Synthetic AD">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	child	father	mother
+chr1	10100	.	C	A	100	PASS	QD=30;FS=0;SOR=1;MQ=60;MQRankSum=0;ReadPosRankSum=0	GT:DP:GQ:AD	0/1:40:99:20,20	0/0:40:99:40,0	0/1:40:99:20,20
+chr1	102939051	.	C	A,G,T	100	PASS	QD=30;FS=0;SOR=1;MQ=60;MQRankSum=0;ReadPosRankSum=0	GT:DP:GQ:AD	1/3:40:99:0,20,0,20	0/1:40:99:20,20,0,0	0/3:40:99:20,0,0,20
+chr1	102939051	.	C	CA	100	PASS	QD=30;FS=0;SOR=1;MQ=60;MQRankSum=0;ReadPosRankSum=0	GT:DP:GQ:AD	0/1:40:99:20,20	0/0:40:99:40,0	0/0:40:99:40,0
+chr2	41608	.	T	A	100	PASS	QD=30;FS=0;SOR=1;MQ=60;MQRankSum=0;ReadPosRankSum=0	GT:DP:GQ:AD	0/1:40:99:20,20	0/0:40:99:40,0	0/1:40:99:20,20
+chr3	114339421	.	T	G	100	PASS	QD=30;FS=0;SOR=1;MQ=60;MQRankSum=0;ReadPosRankSum=0	GT:DP:GQ:AD	0/1:40:99:20,20	0/1:40:99:20,20	0/0:40:99:40,0
+chr22	17542807	.	G	C	100	PASS	QD=30;FS=0;SOR=1;MQ=60;MQRankSum=0;ReadPosRankSum=0	GT:DP:GQ:AD	0/1:40:99:20,20	0/0:40:99:40,0	0/1:40:99:20,20
